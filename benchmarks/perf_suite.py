@@ -12,7 +12,10 @@ import concurrent.futures
 import json
 import os
 import platform
-import resource
+try:
+    import resource
+except ImportError:
+    resource = None  # type: ignore[assignment]
 import shutil
 import socket
 import statistics
@@ -369,9 +372,13 @@ def run_suite(gguf_path: str = "") -> dict[str, Any]:
     kernel = measure_vk_kernel_vs_numpy()
     conc = measure_http_concurrency((1, 4, 8))
     backends = probe_llm_backends(gguf_path=gguf_path)
-    ru = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    # Linux reports KB; macOS reports bytes
-    peak_mb = round((ru / (1024.0 * 1024.0)) if platform.system() == "Darwin" else (ru / 1024.0), 2)
+    if resource is None:
+        from core.lifecycle import ComponentLifecycleManager
+        peak_mb = ComponentLifecycleManager.measure_process_rss_mb()
+    else:
+        ru = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        # Linux reports KB; macOS reports bytes
+        peak_mb = round((ru / (1024.0 * 1024.0)) if platform.system() == "Darwin" else (ru / 1024.0), 2)
     return {
         "version": VERSION,
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
