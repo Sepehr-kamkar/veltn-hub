@@ -21,6 +21,12 @@
 
 #include <stdlib.h>
 
+#ifndef VK_POOL_MAX_WORKERS
+#ifndef VK_POOL_MAX_WORKERS
+#define VK_POOL_MAX_WORKERS 8
+#endif
+#endif
+
 static int vk_auto_threads(void) {
     static int cached = 0;
     if (cached > 0) return cached;
@@ -566,7 +572,9 @@ VK_EXPORT void vk_fused_rope_kv_write(
 
 /* ---------- 5. Persistent Thread Pool (Zero per-op pthread_create overhead) ---------- */
 #if VK_HAS_PTHREAD
+#ifndef VK_POOL_MAX_WORKERS
 #define VK_POOL_MAX_WORKERS 16
+#endif
 typedef struct {
     int initialized;
     int n_workers;
