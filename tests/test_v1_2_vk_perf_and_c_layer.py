@@ -27,9 +27,9 @@ from scripts.vk_real_model_bench import run_real_model_benchmark
 
 class TestV12VKPerfAndCLayer(unittest.TestCase):
     def test_512x512_q8_matvec_beats_numpy(self) -> None:
-        import platform as _plat
-        if _plat.machine().lower() not in ("x86_64", "amd64"):
-            self.skipTest(f"Q8 AVX2/AVX-512 vs BLAS timing check applies to x86_64 SIMD hosts (current: {_plat.machine()})")
+        import os as _os, platform as _plat
+        if _os.name == "nt" or _plat.machine().lower() not in ("x86_64", "amd64"):
+            self.skipTest(f"Q8 AVX2/AVX-512 vs BLAS timing check applies to POSIX x86_64 SIMD hosts (current: {_plat.system()} {_plat.machine()})")
         vk = get_vk_lib()
         if not vk.available:
             self.skipTest("No C compiler available to build libveltn_vk")

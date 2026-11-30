@@ -8,6 +8,7 @@ import os
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -109,9 +110,15 @@ class MultiFileCodingRunner:
             "HOME": str(cwd),
             "TMPDIR": str(cwd),
         }
+        if os.name == "nt":
+            for _k in ("SYSTEMROOT", "WINDIR", "COMSPEC", "TEMP", "TMP", "USERPROFILE", "PATHEXT"):
+                if _k in os.environ:
+                    env[_k] = os.environ[_k]
         unshare_bin = shutil.which("unshare")
         use_unshare = False
-        actual_cmd = cmd
+        actual_cmd = list(cmd)
+        if actual_cmd and actual_cmd[0] in ("python3", "python") and (os.name == "nt" or not shutil.which(actual_cmd[0])):
+            actual_cmd[0] = sys.executable
         backend_name = "posix_rlimit_pgroup"
         if unshare_bin:
             try:
