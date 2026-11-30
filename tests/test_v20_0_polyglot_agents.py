@@ -40,7 +40,7 @@ class TestVeltnPolyglotV20(unittest.TestCase):
 
         # JavaScript (Node)
         js_ok = poly.verify_code("javascript", "console.log('veltn_' + (10 + 10));")
-        self.assertTrue(js_ok["ok"])
+        self.assertTrue(js_ok["ok"], js_ok)
         if not js_ok["skipped"]:
             self.assertIn("veltn_20", js_ok["stdout"])
 

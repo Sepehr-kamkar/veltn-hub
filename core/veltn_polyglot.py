@@ -110,8 +110,8 @@ def looks_like_coding_request(prompt: str) -> bool:
 class VeltnPolyglotEngine:
     """Universal polyglot coding engine shared by Veltn main agent and all sub-agents."""
 
-    def __init__(self, timeout_sec: float = 4.0) -> None:
-        self.timeout_sec = max(1.0, min(10.0, timeout_sec))
+    def __init__(self, timeout_sec: float = 10.0) -> None:
+        self.timeout_sec = max(1.0, min(30.0, timeout_sec))
 
     def detect_installed_toolchains(self) -> dict[str, Any]:
         probes = (
