@@ -278,6 +278,75 @@ def write_report(res: dict[str, Any], out_md: Path) -> None:
     out_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+FLORES_PREFIX_TO_ISO: dict[str, str] = {
+    "afr_Latn": "af", "amh_Ethi": "am", "arb_Arab": "ar", "asm_Beng": "as",
+    "ayr_Latn": "ay", "azj_Latn": "az", "bel_Cyrl": "be", "bul_Cyrl": "bg",
+    "ben_Beng": "bn", "bod_Tibt": "bo", "bos_Latn": "bs", "cat_Latn": "ca",
+    "ceb_Latn": "ceb", "ces_Latn": "cs", "cym_Latn": "cy", "dan_Latn": "da",
+    "deu_Latn": "de", "ell_Grek": "el", "eng_Latn": "en", "epo_Latn": "eo",
+    "spa_Latn": "es", "est_Latn": "et", "eus_Latn": "eu", "pes_Arab": "fa",
+    "fin_Latn": "fi", "fra_Latn": "fr", "gle_Latn": "ga", "gla_Latn": "gd",
+    "glg_Latn": "gl", "grn_Latn": "gn", "guj_Gujr": "gu", "hau_Latn": "ha",
+    "heb_Hebr": "he", "hin_Deva": "hi", "hrv_Latn": "hr", "hat_Latn": "ht",
+    "hun_Latn": "hu", "hye_Armn": "hy", "ind_Latn": "id", "ibo_Latn": "ig",
+    "isl_Latn": "is", "ita_Latn": "it", "jpn_Jpan": "ja", "jav_Latn": "jv",
+    "kat_Geor": "ka", "kaz_Cyrl": "kk", "khm_Khmr": "km", "kan_Knda": "kn",
+    "kor_Hang": "ko", "kmr_Latn": "ku", "kir_Cyrl": "ky", "lao_Laoo": "lo",
+    "lit_Latn": "lt", "lvs_Latn": "lv", "plt_Latn": "mg", "mri_Latn": "mi",
+    "mkd_Cyrl": "mk", "mal_Mlym": "ml", "khk_Cyrl": "mn", "mar_Deva": "mr",
+    "zsm_Latn": "ms", "mlt_Latn": "mt", "mya_Mymr": "my", "npi_Deva": "ne",
+    "nld_Latn": "nl", "nob_Latn": "no", "nya_Latn": "ny", "ory_Orya": "or",
+    "pan_Guru": "pa", "pol_Latn": "pl", "pbt_Arab": "ps", "por_Latn": "pt",
+    "quy_Latn": "qu", "ron_Latn": "ro", "rus_Cyrl": "ru", "kin_Latn": "rw",
+    "san_Deva": "sa", "snd_Arab": "sd", "sin_Sinh": "si", "slk_Latn": "sk",
+    "slv_Latn": "sl", "smo_Latn": "sm", "sna_Latn": "sn", "som_Latn": "so",
+    "als_Latn": "sq", "srp_Cyrl": "sr", "sot_Latn": "st", "sun_Latn": "su",
+    "swe_Latn": "sv", "swh_Latn": "sw", "tam_Taml": "ta", "tel_Telu": "te",
+    "tgk_Cyrl": "tg", "tha_Thai": "th", "tir_Ethi": "ti", "tuk_Latn": "tk",
+    "tgl_Latn": "tl", "tur_Latn": "tr", "tat_Cyrl": "tt", "uig_Arab": "ug",
+    "ukr_Cyrl": "uk", "urd_Arab": "ur", "uzn_Latn": "uz", "vie_Latn": "vi",
+    "xho_Latn": "xh", "ydd_Hebr": "yi", "yor_Latn": "yo", "zho_Hans": "zh",
+    "zul_Latn": "zu",
+}
+
+
+def extract_flores200_tar_to_jsonl(tar_path: Path, out_jsonl: Path, max_per_lang: int = 200) -> int:
+    """Extract held-out devtest sentences from a downloaded FLORES-200 archive into JSONL."""
+    import tarfile
+
+    if not tar_path.is_file():
+        return 0
+    count = 0
+    out_jsonl.parent.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(tar_path, "r:*") as tf, out_jsonl.open("w", encoding="utf-8") as fout:
+        for member in tf.getmembers():
+            if not member.isfile():
+                continue
+            name = Path(member.name).name
+            if not name.endswith(".devtest"):
+                continue
+            prefix = name[: -len(".devtest")]
+            iso = FLORES_PREFIX_TO_ISO.get(prefix)
+            if not iso or iso not in LANGUAGE_CATALOG:
+                continue
+            fobj = tf.extractfile(member)
+            if fobj is None:
+                continue
+            raw_lines = fobj.read().decode("utf-8", errors="replace").splitlines()
+            written_lang = 0
+            for idx, line in enumerate(raw_lines):
+                text = line.strip()
+                if not text:
+                    continue
+                rec = {"id": f"flores200:{prefix}:{idx}", "lang": iso, "text": text, "split": "test"}
+                fout.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                count += 1
+                written_lang += 1
+                if written_lang >= max_per_lang:
+                    break
+    return count
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus-jsonl", default=str(REAL_CORPUS_DIR / "heldout_test.jsonl"))
@@ -289,9 +358,14 @@ def main() -> int:
         try:
             from core.veltn_downloader import download_file
             REAL_CORPUS_DIR.mkdir(parents=True, exist_ok=True)
-            download_file(REAL_CORPUS_SOURCES["flores200_tar"], REAL_CORPUS_DIR / "flores200.tar.gz", timeout_s=120)
-        except Exception:
-            pass
+            tar_path = REAL_CORPUS_DIR / "flores200.tar.gz"
+            if not tar_path.is_file():
+                download_file(REAL_CORPUS_SOURCES["flores200_tar"], tar_path, timeout_s=180)
+            if tar_path.is_file() and tar_path.stat().st_size > 0:
+                extracted = extract_flores200_tar_to_jsonl(tar_path, corpus_path, max_per_lang=200)
+                print(f"Extracted {extracted} FLORES-200 devtest sentences into {corpus_path}")
+        except Exception as exc:
+            print(f"Warning: corpus download/extraction failed: {exc}")
 
     records = load_real_corpus_jsonl(corpus_path)
     res = evaluate_real_records(records)
