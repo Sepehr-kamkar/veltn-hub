@@ -183,9 +183,10 @@ def measure_http_concurrency(levels: tuple[int, ...] = (1, 4, 8)) -> dict[str, A
     from core.orchestrator import OmniEdgeOrchestrator
     from ui.server import create_server
 
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         old_dd = os.environ.get("VELTN_DATA_DIR")
         os.environ["VELTN_DATA_DIR"] = td
+        orch = None
         try:
             orch = OmniEdgeOrchestrator(root_dir=ROOT, policy_path=ROOT / 'deployment_policy.json', db_path=Path(td) / 'bench.db', audit_log_path=Path(td) / 'audit.log')
             server = create_server(orch, host="127.0.0.1", port=0)
@@ -219,6 +220,11 @@ def measure_http_concurrency(levels: tuple[int, ...] = (1, 4, 8)) -> dict[str, A
                 server.shutdown()
                 server.server_close()
         finally:
+            if orch is not None:
+                try:
+                    orch.close()
+                except Exception:
+                    pass
             if old_dd is None:
                 os.environ.pop("VELTN_DATA_DIR", None)
             else:
