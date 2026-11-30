@@ -310,40 +310,60 @@ FLORES_PREFIX_TO_ISO: dict[str, str] = {
 }
 
 
-def extract_flores200_tar_to_jsonl(tar_path: Path, out_jsonl: Path, max_per_lang: int = 200) -> int:
-    """Extract held-out devtest sentences from a downloaded FLORES-200 archive into JSONL."""
+def extract_flores200_tar_to_jsonl(
+    tar_path: Path,
+    out_jsonl: Path,
+    max_per_lang: int = 200,
+    train_jsonl: Path | None = None,
+) -> int:
+    """Extract strictly separated FLORES-200 dev (train) and devtest (held-out test) splits."""
     import tarfile
 
     if not tar_path.is_file():
         return 0
     count = 0
     out_jsonl.parent.mkdir(parents=True, exist_ok=True)
-    with tarfile.open(tar_path, "r:*") as tf, out_jsonl.open("w", encoding="utf-8") as fout:
-        for member in tf.getmembers():
-            if not member.isfile():
-                continue
-            name = Path(member.name).name
-            if not name.endswith(".devtest"):
-                continue
-            prefix = name[: -len(".devtest")]
-            iso = FLORES_PREFIX_TO_ISO.get(prefix)
-            if not iso or iso not in LANGUAGE_CATALOG:
-                continue
-            fobj = tf.extractfile(member)
-            if fobj is None:
-                continue
-            raw_lines = fobj.read().decode("utf-8", errors="replace").splitlines()
-            written_lang = 0
-            for idx, line in enumerate(raw_lines):
-                text = line.strip()
-                if not text:
+    ftrain = train_jsonl.open("w", encoding="utf-8") if train_jsonl is not None else None
+    try:
+        with tarfile.open(tar_path, "r:*") as tf, out_jsonl.open("w", encoding="utf-8") as fout:
+            for member in tf.getmembers():
+                if not member.isfile():
                     continue
-                rec = {"id": f"flores200:{prefix}:{idx}", "lang": iso, "text": text, "split": "test"}
-                fout.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                count += 1
-                written_lang += 1
-                if written_lang >= max_per_lang:
-                    break
+                name = Path(member.name).name
+                if name.endswith(".devtest"):
+                    split = "test"
+                    prefix = name[: -len(".devtest")]
+                    target_f = fout
+                    cap = max_per_lang
+                elif name.endswith(".dev") and ftrain is not None:
+                    split = "train"
+                    prefix = name[: -len(".dev")]
+                    target_f = ftrain
+                    cap = 1000
+                else:
+                    continue
+                iso = FLORES_PREFIX_TO_ISO.get(prefix)
+                if not iso or iso not in LANGUAGE_CATALOG:
+                    continue
+                fobj = tf.extractfile(member)
+                if fobj is None:
+                    continue
+                raw_lines = fobj.read().decode("utf-8", errors="replace").splitlines()
+                written_lang = 0
+                for idx, line in enumerate(raw_lines):
+                    text = line.strip()
+                    if not text:
+                        continue
+                    rec = {"id": f"flores200:{split}:{prefix}:{idx}", "lang": iso, "text": text, "split": split}
+                    target_f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                    if split == "test":
+                        count += 1
+                    written_lang += 1
+                    if written_lang >= cap:
+                        break
+    finally:
+        if ftrain is not None:
+            ftrain.close()
     return count
 
 
@@ -361,9 +381,18 @@ def main() -> int:
             tar_path = REAL_CORPUS_DIR / "flores200.tar.gz"
             if not tar_path.is_file():
                 download_file(REAL_CORPUS_SOURCES["flores200_tar"], tar_path, timeout_s=180)
+            train_path = REAL_CORPUS_DIR / "dev_train.jsonl"
             if tar_path.is_file() and tar_path.stat().st_size > 0:
-                extracted = extract_flores200_tar_to_jsonl(tar_path, corpus_path, max_per_lang=200)
+                extracted = extract_flores200_tar_to_jsonl(tar_path, corpus_path, max_per_lang=200, train_jsonl=train_path)
                 print(f"Extracted {extracted} FLORES-200 devtest sentences into {corpus_path}")
+            if train_path.is_file():
+                from core.multilingual import LidNgramModel, set_lid_ngram_model
+                train_recs = [json.loads(l) for l in train_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+                model = LidNgramModel.train_from_records(train_recs, top_k_per_lang=400, alpha=0.5)
+                model_path = REAL_CORPUS_DIR / "lid_ngram_model.json.gz"
+                model.save_gz(model_path)
+                set_lid_ngram_model(model)
+                print(f"Trained LidNgramModel on {len(train_recs)} FLORES-200 dev sentences ({len(model.lang_logprobs)} langs)")
         except Exception as exc:
             print(f"Warning: corpus download/extraction failed: {exc}")
 

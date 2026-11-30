@@ -483,6 +483,130 @@ def _disambiguate_latin(text: str) -> tuple[str, float]:
     return best_lang, conf
 
 
+
+
+# ---------------------------------------------------------------------------
+# Statistical Character N-Gram LID Model (trained on held-out dev split only)
+# ---------------------------------------------------------------------------
+_SCRIPT_LANG_CANDIDATES: dict[str, set[str]] = {
+    "Arab": {"ar", "fa", "ur", "ps", "ku", "sd", "ug"},
+    "Cyrl": {"ru", "uk", "be", "bg", "sr", "mk", "kk", "ky", "tg", "mn", "tt"},
+    "Deva": {"hi", "mr", "ne", "sa"},
+    "Beng": {"bn", "as"},
+    "Hebr": {"he", "yi"},
+    "Ethi": {"am", "ti"},
+}
+
+_ACTIVE_LID_NGRAM_MODEL: Optional["LidNgramModel"] = None
+
+
+def _extract_char_ngrams(text: str, max_len: int = 400) -> list[str]:
+    s = " ".join((text or "").lower().split())[:max_len]
+    if not s:
+        return []
+    padded = f"^{s}$"
+    grams: list[str] = []
+    n_len = len(padded)
+    for n in (2, 3, 4):
+        if n_len < n:
+            continue
+        for i in range(n_len - n + 1):
+            grams.append(padded[i : i + n])
+    return grams
+
+
+class LidNgramModel:
+    """Compact Multinomial Naive Bayes character (2,3,4)-gram language detector."""
+
+    def __init__(self, lang_logprobs: dict[str, dict[str, float]], default_logprobs: dict[str, float]) -> None:
+        self.lang_logprobs = lang_logprobs
+        self.default_logprobs = default_logprobs
+
+    @classmethod
+    def train_from_records(
+        cls,
+        records: list[dict[str, Any]],
+        *,
+        top_k_per_lang: int = 400,
+        alpha: float = 0.5,
+    ) -> "LidNgramModel":
+        from collections import Counter
+        import math
+
+        per_lang_counts: dict[str, Counter[str]] = {}
+        vocab: set[str] = set()
+        for rec in records:
+            lang = str(rec.get("lang") or "").strip().lower()
+            text = str(rec.get("text") or "").strip()
+            if not lang or not text or lang not in LANGUAGE_CATALOG:
+                continue
+            ctr = per_lang_counts.setdefault(lang, Counter())
+            ctr.update(_extract_char_ngrams(text))
+
+        pruned: dict[str, dict[str, int]] = {}
+        for lang, ctr in per_lang_counts.items():
+            top = dict(ctr.most_common(top_k_per_lang))
+            pruned[lang] = top
+            vocab.update(top.keys())
+
+        v_size = max(1, len(vocab))
+        lang_logprobs: dict[str, dict[str, float]] = {}
+        default_logprobs: dict[str, float] = {}
+        for lang, top in pruned.items():
+            total = sum(top.values()) + alpha * v_size
+            log_denom = math.log(total)
+            default_logprobs[lang] = math.log(alpha) - log_denom
+            lang_logprobs[lang] = {g: math.log(c + alpha) - log_denom for g, c in top.items()}
+        return cls(lang_logprobs=lang_logprobs, default_logprobs=default_logprobs)
+
+    def save_gz(self, path: Path) -> None:
+        import gzip, json
+        path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {"lang_logprobs": self.lang_logprobs, "default_logprobs": self.default_logprobs}
+        with gzip.open(path, "wt", encoding="utf-8") as f:
+            json.dump(payload, f)
+
+    @classmethod
+    def load_gz(cls, path: Path) -> "LidNgramModel":
+        import gzip, json
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            payload = json.load(f)
+        return cls(
+            lang_logprobs=payload["lang_logprobs"],
+            default_logprobs=payload["default_logprobs"],
+        )
+
+    def predict(self, text: str, candidates: Optional[set[str]] = None) -> tuple[str, float]:
+        import math
+        grams = _extract_char_ngrams(text)
+        if not grams:
+            return "en", 0.5
+        langs = [l for l in self.lang_logprobs if candidates is None or l in candidates]
+        if not langs:
+            return "en", 0.5
+        scores: list[tuple[str, float]] = []
+        for lang in langs:
+            lp = self.lang_logprobs[lang]
+            dlp = self.default_logprobs[lang]
+            sc = 0.0
+            for g in grams:
+                sc += lp.get(g, dlp)
+            scores.append((lang, sc))
+        scores.sort(key=lambda kv: kv[1], reverse=True)
+        best_lang, best_sc = scores[0]
+        if len(scores) == 1:
+            return best_lang, 0.96
+        second_sc = scores[1][1]
+        margin = max(0.0, best_sc - second_sc)
+        conf = min(0.99, 0.65 + 0.34 * (1.0 - math.exp(-margin / 5.0)))
+        return best_lang, round(conf, 4)
+
+
+def set_lid_ngram_model(model: Optional[LidNgramModel]) -> None:
+    global _ACTIVE_LID_NGRAM_MODEL
+    _ACTIVE_LID_NGRAM_MODEL = model
+
+
 def detect_language(text: str) -> LanguageInfo:
     """Detect primary language & script across 105+ BCP-47 languages with confidence."""
     s = (text or "").strip()
@@ -505,6 +629,21 @@ def detect_language(text: str) -> LanguageInfo:
 
     if top_script in _SINGLE_SCRIPT_LANG:
         return _make_info(_SINGLE_SCRIPT_LANG[top_script], confidence=min(0.99, 0.70 + 0.29 * script_ratio))
+
+    if _ACTIVE_LID_NGRAM_MODEL is not None and len(s) >= 6:
+        if top_script in _SCRIPT_LANG_CANDIDATES:
+            cands = _SCRIPT_LANG_CANDIDATES[top_script] & set(_ACTIVE_LID_NGRAM_MODEL.lang_logprobs)
+            if cands:
+                lang, conf = _ACTIVE_LID_NGRAM_MODEL.predict(s, candidates=cands)
+                return _make_info(lang, confidence=conf)
+        elif top_script == "Latn":
+            non_latin = set().union(*_SCRIPT_LANG_CANDIDATES.values()) | set(_SINGLE_SCRIPT_LANG.values()) | {"ja"}
+            # Exclude Arabic-only 'ku' if Latin Kurmanji is trained, or allow all Latin-capable langs
+            latn_cands = {l for l in _ACTIVE_LID_NGRAM_MODEL.lang_logprobs if l not in non_latin or l == "ku"}
+            if latn_cands:
+                lang, conf = _ACTIVE_LID_NGRAM_MODEL.predict(s, candidates=latn_cands)
+                return _make_info(lang, confidence=conf)
+
     if top_script == "Arab":
         lang, conf = _disambiguate_arabic(s)
         return _make_info(lang, confidence=conf * (0.7 + 0.3 * script_ratio))
