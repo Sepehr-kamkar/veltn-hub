@@ -1,0 +1,14 @@
+{
+  "name": "Veltn Central Hub Manifest",
+  "version": "1.1.0",
+  "edition": "hub",
+  "updated_at": "2026-11-30T04:05:58Z",
+  "notes": "Manual Hub Sync from Veltn UI",
+  "native_abi": 1000,
+  "tiered_weight_atlas": {
+    "vram_hot": [],
+    "ram_warm": [],
+    "nvme_cold": []
+  },
+  "shared_skills": []
+}
