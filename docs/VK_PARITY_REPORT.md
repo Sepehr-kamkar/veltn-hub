@@ -1,8 +1,8 @@
 # Veltn Kernel (VK) Real-Model Parity & Feature Report (v1.1.0)
 
-- **Generated:** 2026-11-29 23:25:39 UTC
+- **Generated:** 2026-11-30 04:39:17 UTC
 - **Host:** `Linux-6.12.105+-x86_64-with-glibc2.36 (x86_64)`
-- **Commit / Source Hash:** `src-sha256:3ab0b5a52998`
+- **Commit / Source Hash:** `src-sha256:8061df137b1b`
 - **llama.cpp Runtime Detected:** `llama-server=not installed`, `llama-cpp-python=False`
 - **VK Status:** **Experimental** — a `(model, quant)` pair is marked `VK-verified: true` **only** when a real-GGUF comparison against `llama.cpp` runs and passes on real weights. Synthetic micro-model tests do **not** grant `VK-verified`.
 
@@ -24,11 +24,11 @@
 
 | Feature | Measured Value |
 |---|---:|
-| Full C Transformer Layer (128d, 1 call, zero Python round-trips) | `0.0263 ms / token` |
-| Radix Prefix Cache (48-token shared agent prompt: cold -> warm) | `25.021 ms -> 3.629 ms` (`6.89x` faster, `48` cached tokens) |
-| Prompt-Lookup Speculative Decode (8 tokens) | `7.74 ms` |
-| JSON / Grammar-Constrained Sampling (6 tokens) | `3.167 ms` (`100% valid=True`) |
-| 1-Token Cancellation Latency | `0.019 ms` (`cancelled=True`) |
+| Full C Transformer Layer (128d, 1 call, zero Python round-trips) | `0.0278 ms / token` |
+| Radix Prefix Cache (48-token shared agent prompt: cold -> warm) | `27.011 ms -> 5.394 ms` (`5.01x` faster, `48` cached tokens) |
+| Prompt-Lookup Speculative Decode (8 tokens) | `8.653 ms` |
+| JSON / Grammar-Constrained Sampling (6 tokens) | `3.398 ms` (`100% valid=True`) |
+| 1-Token Cancellation Latency | `0.02 ms` (`cancelled=True`) |
 
 ## 4. How to Run Real-GGUF Parity on a Connected Host
 ```bash

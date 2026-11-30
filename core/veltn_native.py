@@ -694,20 +694,33 @@ class VeltnNativeCore:
             return {"ok": False, "error": "native/veltn_core.c not found."}
         if not self.platform.compiler:
             return {"ok": False, "error": "No C compiler (gcc/clang) found on PATH."}
-        tmp_lib = lib_p.with_name(lib_p.stem + "_new" + lib_p.suffix)
-        tmp_lib.unlink(missing_ok=True)
+        tag = f"_new_{os.getpid()}_{int(time.time() * 1000)}" if os.name == "nt" else "_new"
+        tmp_lib = lib_p.with_name(lib_p.stem + tag + lib_p.suffix)
+        try:
+            tmp_lib.unlink(missing_ok=True)
+        except OSError:
+            pass
         self._build_native_library(src_p, tmp_lib)
         if not tmp_lib.is_file():
             return {"ok": False, "error": "C compilation failed; existing binary untouched."}
         new_lib = self._bind_lib(tmp_lib)
         if new_lib is None:
-            tmp_lib.unlink(missing_ok=True)
+            try:
+                tmp_lib.unlink(missing_ok=True)
+            except OSError:
+                pass
             return {"ok": False, "error": "Compiled binary failed ABI 900 verification."}
-        os.replace(tmp_lib, lib_p)
-        self._lib = self._bind_lib(lib_p)
+        active_path = lib_p
+        try:
+            os.replace(tmp_lib, lib_p)
+            self._lib = self._bind_lib(lib_p)
+        except PermissionError:
+            # On Windows a loaded DLL cannot be overwritten in-place; use the newly compiled DLL directly.
+            self._lib = new_lib
+            active_path = tmp_lib
         self.compiled = self._lib is not None
-        self.lib_path = lib_p if self.compiled else None
-        return {"ok": self.compiled, "abi_version": self.abi_version, "lib_path": str(lib_p), "compiler": self.platform.compiler}
+        self.lib_path = active_path if self.compiled else None
+        return {"ok": self.compiled, "abi_version": self.abi_version, "lib_path": str(active_path), "compiler": self.platform.compiler}
 
 
     def simd_features(self) -> list[str]:

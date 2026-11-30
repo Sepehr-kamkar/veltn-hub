@@ -6,6 +6,12 @@
  */
 
 #include <stdint.h>
+
+#ifdef _WIN32
+#define VK_EXPORT __declspec(dllexport)
+#else
+#define VK_EXPORT __attribute__((visibility("default")))
+#endif
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -45,7 +51,7 @@
 #define VK_CAP_AMX     (1u << 4)
 #define VK_CAP_NEON    (1u << 5)
 
-uint32_t vk_cpuid_caps(void) {
+VK_EXPORT uint32_t vk_cpuid_caps(void) {
     uint32_t caps = 0;
 #if (defined(__x86_64__) || defined(_M_X64)) && defined(_MSC_VER)
     int regs[4] = {0, 0, 0, 0};
@@ -174,7 +180,7 @@ static int skip_gguf_value(VkReader *r, uint32_t vtype, int depth, uint64_t *out
     }
 }
 
-int vk_gguf_parse_buffer(const uint8_t *buf, size_t len, VkGgufHeader *out) {
+VK_EXPORT int vk_gguf_parse_buffer(const uint8_t *buf, size_t len, VkGgufHeader *out) {
     if (!buf || !out || len < 24) {
         if (out) { memset(out, 0, sizeof(*out)); out->error_code = -10; }
         return -10;
@@ -345,7 +351,7 @@ static void vk_matvec_q8_0_slice(
     }
 }
 
-void vk_matvec_q8_0_raw(const int8_t *q, const float *scales, const float *x, float *out, int rows, int cols) {
+VK_EXPORT void vk_matvec_q8_0_raw(const int8_t *q, const float *scales, const float *x, float *out, int rows, int cols) {
     if (!q || !scales || !x || !out || rows <= 0 || cols <= 0) return;
     vk_matvec_q8_0_slice(q, scales, x, out, 0, rows, cols);
 }
@@ -368,7 +374,7 @@ static void *vk_mt_worker(void *arg) {
 }
 #endif
 
-void vk_matvec_q8_0_mt(const int8_t *q, const float *scales, const float *x, float *out, int rows, int cols, int n_threads) {
+VK_EXPORT void vk_matvec_q8_0_mt(const int8_t *q, const float *scales, const float *x, float *out, int rows, int cols, int n_threads) {
     if (!q || !scales || !x || !out || rows <= 0 || cols <= 0) return;
 #if VK_HAS_PTHREAD
     if (n_threads > 1 && rows >= 64) {
@@ -400,7 +406,7 @@ void vk_matvec_q8_0_mt(const int8_t *q, const float *scales, const float *x, flo
  * Each row is bit-packed with `bits` in {2, 3, 4, 5, 6} per weight, group scale + zero-point (min_val):
  * w = q_unsigned * scale + min_val
  */
-void vk_matvec_kquant_raw(
+VK_EXPORT void vk_matvec_kquant_raw(
     const uint8_t *packed,
     const float *scales,
     const float *mins,
@@ -436,7 +442,7 @@ void vk_matvec_kquant_raw(
 }
 
 /* ---------- 3. Tiled Prefill GEMM: C[M x N] = A[M x K] * B^T[N x K] ---------- */
-void vk_gemm_tiled_f32(const float *A, const float *B, float *C, int M, int N, int K) {
+VK_EXPORT void vk_gemm_tiled_f32(const float *A, const float *B, float *C, int M, int N, int K) {
     if (!A || !B || !C || M <= 0 || N <= 0 || K <= 0) return;
     const int TILE = 32;
     memset(C, 0, sizeof(float) * (size_t)M * (size_t)N);
@@ -462,7 +468,7 @@ void vk_gemm_tiled_f32(const float *A, const float *B, float *C, int M, int N, i
 }
 
 /* ---------- 4. Fused Ops: RMSNorm, Fused RMSNorm+Q8_0 MatMul, Fused SwiGLU, Fused RoPE+KV-Write ---------- */
-void vk_rmsnorm_f32(const float *x, const float *weight, float *out, int n, float eps) {
+VK_EXPORT void vk_rmsnorm_f32(const float *x, const float *weight, float *out, int n, float eps) {
     if (!x || !weight || !out || n <= 0) return;
     float ss = 0.0f;
     for (int i = 0; i < n; ++i) ss += x[i] * x[i];
@@ -470,7 +476,7 @@ void vk_rmsnorm_f32(const float *x, const float *weight, float *out, int n, floa
     for (int i = 0; i < n; ++i) out[i] = x[i] * inv * weight[i];
 }
 
-void vk_fused_rmsnorm_matvec_q8(
+VK_EXPORT void vk_fused_rmsnorm_matvec_q8(
     const float *x, const float *norm_w, float eps,
     const int8_t *q, const float *scales, float *out, int rows, int cols
 ) {
@@ -482,7 +488,7 @@ void vk_fused_rmsnorm_matvec_q8(
     free(normed);
 }
 
-void vk_fused_swiglu_f32(const float *gate, const float *up, float *out, int n) {
+VK_EXPORT void vk_fused_swiglu_f32(const float *gate, const float *up, float *out, int n) {
     if (!gate || !up || !out || n <= 0) return;
     for (int i = 0; i < n; ++i) {
         float g = gate[i];
@@ -493,7 +499,7 @@ void vk_fused_swiglu_f32(const float *gate, const float *up, float *out, int n) 
     }
 }
 
-void vk_fused_rope_kv_write(
+VK_EXPORT void vk_fused_rope_kv_write(
     const float *k_in, const float *v_in,
     float *k_cache_slot, float *v_cache_slot,
     int n_kv_head, int head_dim, int pos, float rope_theta
@@ -601,7 +607,7 @@ static void vk_pool_ensure(int n_threads) {
 }
 #endif
 
-void vk_matvec_q8_0_pooled(const int8_t *q, const float *scales, const float *x, float *out, int rows, int cols, int n_threads) {
+VK_EXPORT void vk_matvec_q8_0_pooled(const int8_t *q, const float *scales, const float *x, float *out, int rows, int cols, int n_threads) {
     if (!q || !scales || !x || !out || rows <= 0 || cols <= 0) return;
 #if VK_HAS_PTHREAD
     if (n_threads > 1 && rows >= 128) {
@@ -654,7 +660,7 @@ static inline float vk_fp16_to_f32(uint16_t h) {
     return f;
 }
 
-void vk_matvec_ggml_q4_k_raw(const uint8_t *blocks, const float *x, float *out, int rows, int cols) {
+VK_EXPORT void vk_matvec_ggml_q4_k_raw(const uint8_t *blocks, const float *x, float *out, int rows, int cols) {
     if (!blocks || !x || !out || rows <= 0 || cols <= 0 || (cols % 256) != 0) return;
     int nb_per_row = cols / 256;
     for (int r = 0; r < rows; ++r) {
@@ -797,7 +803,7 @@ void vk_matvec_ggml_q4_k_raw(const uint8_t *blocks, const float *x, float *out, 
 }
 
 /* ---------- 7. Full C Transformer Layer Forward Pass (Zero Python/NumPy round-trips) ---------- */
-void vk_transformer_layer_q8_f32(
+VK_EXPORT void vk_transformer_layer_q8_f32(
     float *x,               /* [n_embd] in-place hidden state */
     const float *norm1_w,   /* [n_embd] */
     const int8_t *wq_q, const float *wq_s, /* [n_embd, n_embd] */
@@ -921,7 +927,7 @@ void vk_transformer_layer_q8_f32(
 }
 
 /* ---------- 8. Direct GGML Q4_0 (18B/32), Q5_0 (22B/32), Q5_K (176B/256), Q6_K (210B/256) MatVec ---------- */
-void vk_matvec_ggml_q4_0_raw(const uint8_t *blocks, const float *x, float *out, int rows, int cols) {
+VK_EXPORT void vk_matvec_ggml_q4_0_raw(const uint8_t *blocks, const float *x, float *out, int rows, int cols) {
     if (!blocks || !x || !out || rows <= 0 || cols <= 0 || (cols % 32) != 0) return;
     int nb = cols / 32;
     for (int r = 0; r < rows; ++r) {
@@ -945,7 +951,7 @@ void vk_matvec_ggml_q4_0_raw(const uint8_t *blocks, const float *x, float *out, 
     }
 }
 
-void vk_matvec_ggml_q5_0_raw(const uint8_t *blocks, const float *x, float *out, int rows, int cols) {
+VK_EXPORT void vk_matvec_ggml_q5_0_raw(const uint8_t *blocks, const float *x, float *out, int rows, int cols) {
     if (!blocks || !x || !out || rows <= 0 || cols <= 0 || (cols % 32) != 0) return;
     int nb = cols / 32;
     for (int r = 0; r < rows; ++r) {
@@ -972,7 +978,7 @@ void vk_matvec_ggml_q5_0_raw(const uint8_t *blocks, const float *x, float *out, 
     }
 }
 
-void vk_matvec_ggml_q5_k_raw(const uint8_t *blocks, const float *x, float *out, int rows, int cols) {
+VK_EXPORT void vk_matvec_ggml_q5_k_raw(const uint8_t *blocks, const float *x, float *out, int rows, int cols) {
     if (!blocks || !x || !out || rows <= 0 || cols <= 0 || (cols % 256) != 0) return;
     int nb = cols / 256;
     for (int r = 0; r < rows; ++r) {
@@ -1020,7 +1026,7 @@ void vk_matvec_ggml_q5_k_raw(const uint8_t *blocks, const float *x, float *out, 
     }
 }
 
-void vk_matvec_ggml_q6_k_raw(const uint8_t *blocks, const float *x, float *out, int rows, int cols) {
+VK_EXPORT void vk_matvec_ggml_q6_k_raw(const uint8_t *blocks, const float *x, float *out, int rows, int cols) {
     if (!blocks || !x || !out || rows <= 0 || cols <= 0 || (cols % 256) != 0) return;
     int nb = cols / 256;
     for (int r = 0; r < rows; ++r) {
@@ -1095,7 +1101,7 @@ void vk_matvec_ggml_q6_k_raw(const uint8_t *blocks, const float *x, float *out, 
 }
 
 /* ---------- 9. Single-Call Full-Model C Decode Step (All Layers + Final Norm + Logits + Greedy Argmax) ---------- */
-int vk_model_decode_token_q8_f32(
+VK_EXPORT int vk_model_decode_token_q8_f32(
     float *x,                     /* [n_embd] initial token embedding; updated in-place */
     int n_layer,
     const float *const *norm1_w,
@@ -1442,7 +1448,7 @@ static int vk_dequant_row_ggml(const uint8_t *raw, float *out, int cols, int tty
     return -1;
 }
 
-int vk_dequantize_ggml_typed(const uint8_t *raw, float *out, int64_t n_elems, int ggml_type) {
+VK_EXPORT int vk_dequantize_ggml_typed(const uint8_t *raw, float *out, int64_t n_elems, int ggml_type) {
     if (!raw || !out || n_elems <= 0) return -1;
     int chunk = (ggml_type >= 10 && ggml_type <= 14) ? 256 : ((ggml_type == 0 || ggml_type == 1 || ggml_type == 30) ? 256 : 32);
     if (n_elems <= 2147483647LL && (n_elems % chunk) == 0) {
@@ -1454,7 +1460,7 @@ int vk_dequantize_ggml_typed(const uint8_t *raw, float *out, int64_t n_elems, in
     return -1;
 }
 
-int vk_matvec_ggml_typed(const uint8_t *raw, const float *x, float *out, int rows, int cols, int ggml_type) {
+VK_EXPORT int vk_matvec_ggml_typed(const uint8_t *raw, const float *x, float *out, int rows, int cols, int ggml_type) {
     if (!raw || !x || !out || rows <= 0 || cols <= 0) return -1;
     /* Fast direct fused paths for popular quant types (zero FP32 weight matrix copy!) */
     if (ggml_type == 2)  { vk_matvec_ggml_q4_0_raw(raw, x, out, rows, cols); return 0; }
@@ -1545,7 +1551,7 @@ int vk_matvec_ggml_typed(const uint8_t *raw, const float *x, float *out, int row
 }
 
 /* Single-call full-model C decode for NATIVE mixed-quant weights (e.g. real Q4_K_M mixing Q4_K, Q5_K, Q6_K, F32) */
-int vk_model_decode_token_typed(
+VK_EXPORT int vk_model_decode_token_typed(
     float *x,
     int n_layer,
     const float *const *norm1_w,
@@ -1733,7 +1739,7 @@ static inline void vk_rmsnorm_opt(const float *x, const float *w, float *out, in
     }
 }
 
-int vk_real_model_forward_token(
+VK_EXPORT int vk_real_model_forward_token(
     float *x,                           /* [n_embd] input embedding (updated in-place) */
     int n_layer,
     const float *const *norm1_w,
@@ -2106,7 +2112,7 @@ static void vk_typed_pool_ensure(int n_threads) {
 }
 #endif
 
-int vk_matvec_ggml_typed_mt(const uint8_t *raw, const float *x, float *out, int rows, int cols, int ggml_type, int n_threads) {
+VK_EXPORT int vk_matvec_ggml_typed_mt(const uint8_t *raw, const float *x, float *out, int rows, int cols, int ggml_type, int n_threads) {
     if (!raw || !x || !out || rows <= 0 || cols <= 0) return -1;
 #if VK_HAS_PTHREAD
     if (n_threads > 1 && rows >= 256 && (size_t)rows * (size_t)cols >= 65536u) {
@@ -2137,7 +2143,7 @@ int vk_matvec_ggml_typed_mt(const uint8_t *raw, const float *x, float *out, int 
 }
 
 /* Single-call C batched prefill: processes n_tokens embeddings [n_tokens * n_embd] in one C call */
-int vk_real_model_prefill_tokens(
+VK_EXPORT int vk_real_model_prefill_tokens(
     float *xs,                          /* [n_tokens * n_embd] input embeddings */
     int n_tokens,
     int start_pos,
@@ -2192,7 +2198,7 @@ int vk_real_model_prefill_tokens(
 }
 
 /* Optional Q8-quantized KV cache single-token forward (cuts KV cache RAM by ~3.5x) */
-int vk_real_model_forward_token_q8kv(
+VK_EXPORT int vk_real_model_forward_token_q8kv(
     float *x,
     int n_layer,
     const float *const *norm1_w,

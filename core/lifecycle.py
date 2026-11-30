@@ -114,4 +114,11 @@ class ComponentLifecycleManager:
             for line in status.read_text(encoding="utf-8", errors="ignore").splitlines():
                 if line.startswith("VmRSS:"):
                     return round(int(line.split()[1]) / 1024.0, 2)
+        try:
+            import resource as _res, sys as _sys
+            ru = _res.getrusage(_res.RUSAGE_SELF).ru_maxrss
+            if ru > 0:
+                return round(ru / (1024.0 * 1024.0) if _sys.platform == "darwin" else ru / 1024.0, 2)
+        except Exception:
+            pass
         return 0.0

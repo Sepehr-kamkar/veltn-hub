@@ -199,18 +199,22 @@ def ensure_vk_native_library(
                     cmd = [compiler, "-O3", "-fPIC", "-shared", *simd_flags, str(src_path), "-o", str(tmp_out)]
                     if os_name != "windows":
                         cmd.extend(["-lm", "-lpthread"])
-                res = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+                res = subprocess.run(cmd, capture_output=True, text=True, timeout=60, cwd=str(cache_dir))
                 if res.returncode == 0 and tmp_out.is_file():
-                    tmp_out.replace(cached_lib)
+                    final_lib = cached_lib
+                    try:
+                        tmp_out.replace(cached_lib)
+                    except PermissionError:
+                        final_lib = tmp_out
                     # Also refresh repo native/ copy if writable and not in isolated data dir
                     if not os.environ.get("VELTN_DATA_DIR"):
                         try:
-                            shutil.copy2(cached_lib, repo_lib)
+                            shutil.copy2(final_lib, repo_lib)
                         except OSError:
                             pass
                     return {
                         "ok": True,
-                        "path": cached_lib,
+                        "path": final_lib,
                         "source": "compiled_on_demand",
                         "compiler": compiler,
                         "simd_flags": simd_flags,

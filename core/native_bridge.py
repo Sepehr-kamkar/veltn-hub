@@ -6,6 +6,7 @@ import ctypes
 import ctypes.util
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -34,13 +35,18 @@ class NativeLibraryBridge:
 
     def find_library(self, name: str) -> str | None:
         self._supervisor.verify_integrity()
-        return ctypes.util.find_library(name)
+        found = ctypes.util.find_library(name)
+        if not found and os.name == "nt" and name in ("m", "c"):
+            found = ctypes.util.find_library("msvcrt") or "msvcrt.dll"
+        return found
 
     def load_library(self, name: str) -> ctypes.CDLL:
         self._supervisor.verify_integrity()
         if name in self._loaded:
             return self._loaded[name]
         resolved = ctypes.util.find_library(name)
+        if not resolved and os.name == "nt" and name in ("m", "c"):
+            resolved = ctypes.util.find_library("msvcrt") or "msvcrt.dll"
         if not resolved:
             raise FileNotFoundError(f"Shared library '{name}' not found on system.")
         lib = ctypes.CDLL(resolved)
@@ -83,7 +89,8 @@ class TransparentBinaryBuilder:
 
         output_dir.mkdir(parents=True, exist_ok=True)
         src_path = output_dir / f"{binary_name}.c"
-        bin_path = output_dir / binary_name
+        bin_suffix = ".exe" if os.name == "nt" and not binary_name.endswith(".exe") else ""
+        bin_path = output_dir / f"{binary_name}{bin_suffix}"
         manifest_path = output_dir / f"{binary_name}.manifest.json"
         src_path.write_text(c_source, encoding="utf-8")
 

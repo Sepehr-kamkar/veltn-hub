@@ -36,12 +36,18 @@ class PatchResult:
 def _isolated_worker_preexec(cpu_seconds: int = 30, mem_mb: int = 512) -> Callable[[], None]:
     def _apply() -> None:
         try:
-            resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds))
+            try:
+                resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds))
+            except (ValueError, OSError):
+                pass
         except (ValueError, OSError):
             pass
         try:
             mem_bytes = mem_mb * 1024 * 1024
-            resource.setrlimit(resource.RLIMIT_AS, (mem_bytes, mem_bytes))
+            try:
+                resource.setrlimit(resource.RLIMIT_AS, (mem_bytes, mem_bytes))
+            except (ValueError, OSError):
+                pass
         except (ValueError, OSError):
             pass
     return _apply
@@ -136,7 +142,7 @@ class SelfHealingCICD:
 
             # Stage 1: Test candidate in a SEPARATE workspace copy inside a resource-limited worker
             cmd = test_command or [sys.executable, "-m", "unittest", "discover", "-s", "tests"]
-            with tempfile.TemporaryDirectory(prefix="omniedge_cand_") as tmpdir:
+            with tempfile.TemporaryDirectory(prefix="omniedge_cand_", ignore_cleanup_errors=True) as tmpdir:
                 cand_root = Path(tmpdir) / "candidate"
                 shutil.copytree(self._root, cand_root, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".git", "data"))
                 cand_target = (cand_root / relative_target).resolve()
@@ -157,18 +163,21 @@ class SelfHealingCICD:
                         stdout=subprocess.PIPE,
                         stderr=subprocess.PIPE,
                         text=True,
-                        start_new_session=True,
+                        start_new_session=(os.name != "nt"),
                         preexec_fn=_isolated_worker_preexec(
                             cpu_seconds=max(5, int(timeout_seconds)),
                             mem_mb=max(256, int(self._supervisor.policy.max_memory_mb)),
-                        ),
+                        ) if os.name != "nt" else None,
                     )
                     stdout, stderr = proc.communicate(timeout=timeout_seconds)
                     combined_out = (stdout + "\n" + stderr).strip()
                     passed = proc.returncode == 0
                 except subprocess.TimeoutExpired as exc:
                     try:
-                        os.killpg(proc.pid, signal.SIGKILL)
+                        if hasattr(os, "killpg"):
+                            os.killpg(proc.pid, getattr(signal, "SIGKILL", 9))
+                        else:
+                            proc.kill()
                     except ProcessLookupError:
                         pass
                     proc.wait()

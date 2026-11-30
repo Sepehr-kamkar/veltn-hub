@@ -243,17 +243,18 @@ class MultimodalEngine:
         """Synthesize a clean PCM WAV audio clip offline using Python stdlib."""
         sample_rate = 16000
         n_frames = max(1, int(sample_rate * min(10.0, max(0.2, duration_seconds))))
-        with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
-            with wave.open(tmp.name, "wb") as wf:
-                wf.setnchannels(1)
-                wf.setsampwidth(2)
-                wf.setframerate(sample_rate)
-                frames = bytearray()
-                for i in range(n_frames):
-                    val = int(16000 * math.sin(2.0 * math.pi * frequency_hz * (i / sample_rate)))
-                    frames.extend(struct.pack("<h", val))
-                wf.writeframes(bytes(frames))
-            data = Path(tmp.name).read_bytes()
+        import io
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(sample_rate)
+            frames = bytearray()
+            for i in range(n_frames):
+                val = int(16000 * math.sin(2.0 * math.pi * frequency_hz * (i / sample_rate)))
+                frames.extend(struct.pack("<h", val))
+            wf.writeframes(bytes(frames))
+        data = buf.getvalue()
         return MediaGenerationResult(
             ok=True, media_type="audio", mime_type="audio/wav",
             base64_data=base64.b64encode(data).decode("ascii"),

@@ -86,13 +86,25 @@ class MultiFileCodingRunner:
 
         def _preexec() -> None:
             if resource is not None:
-                resource.setrlimit(resource.RLIMIT_CPU, (int(timeout_sec), int(timeout_sec) + 1))
-                resource.setrlimit(resource.RLIMIT_FSIZE, (10 * 1024 * 1024, 10 * 1024 * 1024))
-                resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
-                resource.setrlimit(resource.RLIMIT_AS, (768 * 1024 * 1024, 768 * 1024 * 1024))
+                try:
+                    resource.setrlimit(resource.RLIMIT_CPU, (int(timeout_sec), int(timeout_sec) + 1))
+                except (ValueError, OSError):
+                    pass
+                try:
+                    resource.setrlimit(resource.RLIMIT_FSIZE, (10 * 1024 * 1024, 10 * 1024 * 1024))
+                except (ValueError, OSError):
+                    pass
+                try:
+                    resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
+                except (ValueError, OSError):
+                    pass
+                try:
+                    resource.setrlimit(resource.RLIMIT_AS, (768 * 1024 * 1024, 768 * 1024 * 1024))
+                except (ValueError, OSError):
+                    pass
 
         env = {
-            "PATH": "/usr/local/bin:/usr/bin:/bin",
+            "PATH": os.environ.get("PATH", "") if os.name == "nt" else "/usr/local/bin:/usr/bin:/bin",
             "PYTHONDONTWRITEBYTECODE": "1",
             "HOME": str(cwd),
             "TMPDIR": str(cwd),
@@ -118,15 +130,18 @@ class MultiFileCodingRunner:
             stderr=subprocess.PIPE,
             text=True,
             env=env,
-            start_new_session=True,
-            preexec_fn=_preexec,
+            start_new_session=(os.name != "nt"),
+            preexec_fn=_preexec if os.name != "nt" else None,
         )
         try:
             stdout, stderr = proc.communicate(timeout=timeout_sec)
             return proc.returncode, (stdout + "\n" + stderr).strip()[:8000], backend_name
         except subprocess.TimeoutExpired:
             try:
-                os.killpg(proc.pid, signal.SIGKILL)
+                if hasattr(os, "killpg"):
+                    os.killpg(proc.pid, getattr(signal, "SIGKILL", 9))
+                else:
+                    proc.kill()
             except OSError:
                 proc.kill()
             proc.communicate()
@@ -144,7 +159,7 @@ class MultiFileCodingRunner:
         evidence: list[dict[str, Any]] = []
         last_diag = ""
 
-        with tempfile.TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
             cand_dir = Path(td) / "candidate"
             shutil.copytree(project_dir, cand_dir, ignore=shutil.ignore_patterns("__pycache__", ".git", "*.pyc"))
 

@@ -15,7 +15,10 @@ import json
 import math
 import os
 import platform
-import resource
+try:
+    import resource
+except ImportError:
+    resource = None  # type: ignore[assignment]
 import shutil
 import statistics
 import sys

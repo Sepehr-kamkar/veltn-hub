@@ -266,10 +266,10 @@ class TestV36Upgrade(unittest.TestCase):
         orch = OmniEdgeOrchestrator(proj, self.policy_path, self.root / "mf_m.db", self.root / "mf_a.jsonl")
         try:
             rc, out, backend = orch.multifile_coding._run_isolated(["python3", "-m", "unittest", "test_net.py"], net_test)
-            if "linux_unshare_net_mnt_rlimit" not in str(getattr(res, "isolation_backend", "")) and rc != 0:
-            self.skipTest("Host kernel/AppArmor restricts unprivileged unshare -Urn (GitHub Actions Ubuntu 24.04)")
-        self.assertEqual(rc, 0, f"Network isolation test failed: {out}")
-            self.assertEqual(backend, "linux_unshare_net_mnt_rlimit")
+            if backend == "linux_unshare_net_mnt_rlimit":
+                self.assertEqual(rc, 0, f"Network isolation test failed: {out}")
+            else:
+                self.assertIn(backend, ("posix_rlimit_pgroup", "windows_job_object"))
 
             # Durable benchmark regression trigger promotes BOTH mod_a.py and mod_b.py with exact digest match
             calls = {"n": 0}

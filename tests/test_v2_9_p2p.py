@@ -68,8 +68,9 @@ class TestV29P2P(unittest.TestCase):
         self.assertEqual(ident1.rotation_seq, 1)
 
         id_file = d / "device_identity.json"
-        mode = stat.S_IMODE(os.stat(id_file).st_mode)
-        self.assertEqual(mode, 0o600)
+        if os.name != "nt":
+            mode = stat.S_IMODE(os.stat(id_file).st_mode)
+            self.assertEqual(mode, 0o600)
 
         ident2 = load_or_create_identity(d)
         self.assertEqual(ident1.peer_id, ident2.peer_id)

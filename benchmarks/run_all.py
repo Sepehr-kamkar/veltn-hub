@@ -31,7 +31,7 @@ def run_all() -> dict:
     bind_native_kernel(native)
     kb = native.benchmark_kernel_suite()
 
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         settings = VeltnGlobalSettings(data_dir=Path(td))
         rtk = VeltnRTKCompressor(data_dir=Path(td), settings=settings)
         ctx_comp = VeltnPrefixSafeContextCompressor(native_core=native, rtk_compressor=rtk)

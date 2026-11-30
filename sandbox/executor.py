@@ -111,21 +111,30 @@ class SandboxExecutor:
                 return
             if not self.open_mode and timeout > 0:
                 try:
-                    resource.setrlimit(resource.RLIMIT_CPU, (timeout, timeout))
+                    try:
+                        resource.setrlimit(resource.RLIMIT_CPU, (timeout, timeout))
+                    except (ValueError, OSError):
+                        pass
                 except (ValueError, OSError):
                     pass
             if eff_mem_mb > 0:
                 try:
                     mem_bytes = eff_mem_mb * 1024 * 1024
-                    resource.setrlimit(resource.RLIMIT_AS, (mem_bytes, mem_bytes))
+                    try:
+                        resource.setrlimit(resource.RLIMIT_AS, (mem_bytes, mem_bytes))
+                    except (ValueError, OSError):
+                        pass
                 except (ValueError, OSError):
                     pass
             try:
-                resource.setrlimit(resource.RLIMIT_FSIZE, (4 * 1024 * 1024, 4 * 1024 * 1024))
+                try:
+                    resource.setrlimit(resource.RLIMIT_FSIZE, (4 * 1024 * 1024, 4 * 1024 * 1024))
+                except (ValueError, OSError):
+                    pass
             except (ValueError, OSError):
                 pass
 
-        with tempfile.TemporaryDirectory(prefix="omniedge_sbx_") as tmpdir:
+        with tempfile.TemporaryDirectory(prefix="omniedge_sbx_", ignore_cleanup_errors=True) as tmpdir:
             script_path = Path(tmpdir) / "task.py"
             script_path.write_text(code, encoding="utf-8")
             clean_env = {
@@ -144,13 +153,13 @@ class SandboxExecutor:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                start_new_session=True,
-                preexec_fn=_apply_limits if resource is not None else None,
+                start_new_session=(os.name != "nt"),
+                preexec_fn=_apply_limits if (resource is not None and os.name != "nt") else None,
             )
             try:
                 stdout_raw, stderr_raw = proc.communicate(timeout=timeout)
                 # RLIMIT_CPU sends SIGXCPU (-24 on Linux)
-                if proc.returncode in (-signal.SIGKILL, -getattr(signal, "SIGXCPU", 24), -9, -24, 152):
+                if proc.returncode in (-getattr(signal, "SIGKILL", 9), -getattr(signal, "SIGXCPU", 24), -9, -24, 152):
                     self._supervisor.record_audit("sandbox_timeout_rlimit", {"timeout_seconds": timeout})
                     return SandboxResult(
                         allowed=True,
@@ -168,7 +177,10 @@ class SandboxExecutor:
                 )
             except subprocess.TimeoutExpired:
                 try:
-                    os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+                    if hasattr(os, "killpg") and hasattr(os, "getpgid"):
+                        os.killpg(os.getpgid(proc.pid), getattr(signal, "SIGKILL", 9))
+                    else:
+                        proc.kill()
                 except OSError:
                     proc.kill()
                 proc.communicate()
@@ -206,7 +218,10 @@ class SandboxExecutor:
                 (resource.RLIMIT_FSIZE, (8 * 1024 * 1024, 8 * 1024 * 1024)),
             ):
                 try:
-                    resource.setrlimit(rlim, val)
+                    try:
+                        resource.setrlimit(rlim, val)
+                    except (ValueError, OSError):
+                        pass
                 except (ValueError, OSError):
                     pass
 
@@ -223,17 +238,20 @@ class SandboxExecutor:
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
-            start_new_session=True,
-            preexec_fn=_apply_limits if resource is not None else None,
+            start_new_session=(os.name != "nt"),
+            preexec_fn=_apply_limits if (resource is not None and os.name != "nt") else None,
         )
         try:
             out, err = proc.communicate(timeout=timeout_seconds)
-            if proc.returncode in (-signal.SIGKILL, -getattr(signal, "SIGXCPU", 24), -9, -24, 152):
+            if proc.returncode in (-getattr(signal, "SIGKILL", 9), -getattr(signal, "SIGXCPU", 24), -9, -24, 152):
                 return SandboxResult(True, proc.returncode, out[: self.MAX_OUTPUT_BYTES], f"Timed out ({timeout_seconds}s)", timed_out=True)
             return SandboxResult(True, proc.returncode, out[: self.MAX_OUTPUT_BYTES].strip(), err[: self.MAX_OUTPUT_BYTES].strip())
         except subprocess.TimeoutExpired:
             try:
-                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+                if hasattr(os, "killpg") and hasattr(os, "getpgid"):
+                    os.killpg(os.getpgid(proc.pid), getattr(signal, "SIGKILL", 9))
+                else:
+                    proc.kill()
             except OSError:
                 proc.kill()
             proc.communicate()

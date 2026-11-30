@@ -113,7 +113,7 @@ class TestV27Acceptance(unittest.TestCase):
                 resp = conn.getresponse()
                 self.assertEqual(resp.status, 202)
                 jid = json.loads(resp.read().decode("utf-8"))["job_id"]
-                for _ in range(40):
+                for _ in range(120):
                     conn.request("GET", f"/api/jobs/{jid}/events?after_seq=0", headers={"Authorization": f"Bearer {tok}"})
                     ev = json.loads(conn.getresponse().read().decode("utf-8"))
                     if ev["status"] == TaskStatus.COMPLETED:

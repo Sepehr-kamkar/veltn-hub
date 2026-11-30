@@ -125,10 +125,11 @@ def collect_local_signals(
     from pathlib import Path
     cpu_pct: Optional[float] = None
     try:
-        load1, _, _ = os.getloadavg()
-        cores = os.cpu_count() or 1
-        cpu_pct = round(min(100.0, (load1 / cores) * 100.0), 1)
-    except OSError:
+        if hasattr(os, "getloadavg"):
+            load1, _, _ = os.getloadavg()
+            cores = os.cpu_count() or 1
+            cpu_pct = round(min(100.0, (load1 / cores) * 100.0), 1)
+    except (OSError, AttributeError):
         pass
 
     ram_mb = available_ram_mb

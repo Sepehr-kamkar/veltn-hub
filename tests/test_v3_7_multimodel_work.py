@@ -136,8 +136,8 @@ class TestV37MultiModelWork(unittest.TestCase):
 
     def test_parallel_compare_sequential_constrained_and_step_retry(self) -> None:
         orch = OmniEdgeOrchestrator(self.root / "ws2", self.policy_path, self.root / "m2.db", self.root / "a2.jsonl")
-        s1, u1 = _start_local_llm_server("m_a", "ANS_A", delay_sec=0.05)
-        s2, u2 = _start_local_llm_server("m_b", "ANS_B", delay_sec=0.05)
+        s1, u1 = _start_local_llm_server("m_a", "ANS_A", delay_sec=0.15)
+        s2, u2 = _start_local_llm_server("m_b", "ANS_B", delay_sec=0.15)
         try:
             g1 = self.root / "a.gguf"; g1.write_bytes(b"A")
             g2 = self.root / "b.gguf"; g2.write_bytes(b"B")
