@@ -169,16 +169,29 @@ class DocumentEngine:
         tesseract_cmd: Optional[str] = None,
     ) -> tuple[str, Optional[float], str]:
         try:
+            cfg = f"--tessdata-dir {tessdata_dir}" if tessdata_dir else ""
+            # Check required language pack BEFORE rendering PDF so missing 'fas' refuses English fallback cleanly.
+            langs: list[str] = []
+            try:
+                import pytesseract
+                if tesseract_cmd:
+                    pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
+                langs = list(pytesseract.get_languages(config=cfg))
+            except Exception:
+                langs = []
+            if ocr_lang == "fas" and "fas" not in langs:
+                return "", 0.0, "missing_fas_pack"
+
             import pypdfium2 as pdfium
             import pytesseract
 
             if tesseract_cmd:
                 pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
-            cfg = f"--tessdata-dir {tessdata_dir}" if tessdata_dir else ""
             doc = pdfium.PdfDocument(str(path))
             page = doc[page_index]
             pil_img = page.render(scale=2.0).to_pil()
-            langs = pytesseract.get_languages(config=cfg)
+            if not langs:
+                langs = list(pytesseract.get_languages(config=cfg))
             if ocr_lang == "fas" and "fas" not in langs:
                 return "", 0.0, "missing_fas_pack"
             lang = ocr_lang if (ocr_lang and ocr_lang in langs) else ("fas+eng" if "fas" in langs else "eng")
