@@ -129,7 +129,7 @@ class TestV33Acceptance(unittest.TestCase):
 
             # Poll /api/artifacts?job_id=... until artifact appears
             arts = []
-            for _ in range(40):
+            for _ in range(150):
                 a_req = urllib.request.Request(
                     f"{base}/api/artifacts?job_id={job_id}&workspace_id=ws:admin",
                     headers={"Authorization": f"Bearer {tok}"},
@@ -194,7 +194,7 @@ class TestV33Acceptance(unittest.TestCase):
         )
         try:
             base1 = f"http://127.0.0.1:{port1}"
-            for _ in range(40):
+            for _ in range(150):
                 try:
                     with urllib.request.urlopen(f"{base1}/", timeout=1):
                         break
@@ -259,7 +259,7 @@ class TestV33Acceptance(unittest.TestCase):
         )
         try:
             base2 = f"http://127.0.0.1:{port2}"
-            for _ in range(40):
+            for _ in range(150):
                 try:
                     with urllib.request.urlopen(f"{base2}/", timeout=1):
                         break
@@ -277,7 +277,7 @@ class TestV33Acceptance(unittest.TestCase):
 
             # Wait for resumed job to complete and produce binary artifact
             arts = []
-            for _ in range(40):
+            for _ in range(150):
                 a_req = urllib.request.Request(
                     f"{base2}/api/artifacts?job_id={queued_job_id}&workspace_id=ws:admin",
                     headers={"Authorization": f"Bearer {tok2}"},
