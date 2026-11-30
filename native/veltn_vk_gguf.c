@@ -1,3 +1,4 @@
+#define _CRT_SECURE_NO_WARNINGS 1
 /* Veltn Kernel (VK) — Bounds-Checked GGUF v2/v3 Parser, Runtime CPUID Dispatch,
  * Thread Pool, K-Quant (Q2_K/Q3_K/Q4_K/Q5_K/Q6_K/Q8_0) Dequant-Fused MatVec,
  * Tiled Prefill GEMM, & Fused Ops (RMSNorm+MatMul, RoPE+KV-Write, SwiGLU)
@@ -22,7 +23,9 @@
 #endif
 
 #if defined(__x86_64__) || defined(_M_X64)
-#if defined(__GNUC__) || defined(__clang__)
+#if defined(_MSC_VER)
+#include <intrin.h>
+#elif defined(__GNUC__) || defined(__clang__)
 #include <cpuid.h>
 #endif
 #endif
@@ -44,7 +47,16 @@
 
 uint32_t vk_cpuid_caps(void) {
     uint32_t caps = 0;
-#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
+#if (defined(__x86_64__) || defined(_M_X64)) && defined(_MSC_VER)
+    int regs[4] = {0, 0, 0, 0};
+    __cpuid(regs, 1);
+    if ((unsigned int)regs[2] & (1u << 12)) caps |= VK_CAP_FMA;
+    __cpuidex(regs, 7, 0);
+    if ((unsigned int)regs[1] & (1u << 5))  caps |= VK_CAP_AVX2;
+    if ((unsigned int)regs[1] & (1u << 16)) caps |= VK_CAP_AVX512F;
+    if ((unsigned int)regs[2] & (1u << 11)) caps |= VK_CAP_VNNI;
+    if ((unsigned int)regs[3] & (1u << 24)) caps |= VK_CAP_AMX;
+#elif defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
     unsigned int eax = 0, ebx = 0, ecx = 0, edx = 0;
     if (__get_cpuid(1, &eax, &ebx, &ecx, &edx)) {
         if (ecx & (1u << 12)) caps |= VK_CAP_FMA;
@@ -219,8 +231,8 @@ int vk_gguf_parse_buffer(const uint8_t *buf, size_t len, VkGgufHeader *out) {
 }
 
 /* ---------- 1. Q8_0 Dequant-Fused MatVec (AVX2 + pthread parallel option) ---------- */
-static inline float vk_hsum256_ps(__m256 v) {
 #if defined(__AVX2__)
+static inline float vk_hsum256_ps(__m256 v) {
     __m128 lo = _mm256_castps256_ps128(v);
     __m128 hi = _mm256_extractf128_ps(v, 1);
     __m128 s4 = _mm_add_ps(lo, hi);
@@ -228,10 +240,8 @@ static inline float vk_hsum256_ps(__m256 v) {
     __m128 s2 = _mm_add_ps(s4, shuf);
     shuf = _mm_movehl_ps(shuf, s2);
     return _mm_cvtss_f32(_mm_add_ss(s2, shuf));
-#else
-    (void)v; return 0.0f;
-#endif
 }
+#endif
 
 static void vk_matvec_q8_0_slice(
     const int8_t * restrict q, const float * restrict scales, const float * restrict x, float * restrict out,

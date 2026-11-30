@@ -37,7 +37,7 @@ def verify_packaging_templates() -> list[str]:
 
 
 def run_headless_startup_smoke() -> dict[str, object]:
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         data_dir = Path(td)
         old_env = os.environ.get("VELTN_DATA_DIR")
         os.environ["VELTN_DATA_DIR"] = str(data_dir)

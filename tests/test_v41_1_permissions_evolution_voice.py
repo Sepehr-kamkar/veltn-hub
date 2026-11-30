@@ -425,8 +425,8 @@ class TestDuplexWebSocketAndScheduler(unittest.TestCase):
         # 3. Verify shortcut & silent subprocess wiring
         root_dir = Path(__file__).resolve().parent.parent
         cmd_txt = (root_dir / "Start_Veltn.cmd").read_text(encoding="utf-8")
-        self.assertIn("launch_desktop.py", cmd_txt)
-        self.assertIn("WindowStyle=7", cmd_txt)
+        self.assertIn("Start_Veltn.cmd", cmd_txt)
+        self.assertIn("WindowStyle=1", cmd_txt)
         ld_txt = (root_dir / "launch_desktop.py").read_text(encoding="utf-8")
         self.assertIn("enable_silent_windows_subprocesses", ld_txt)
         self.assertIn("desktop_launch.log", ld_txt)

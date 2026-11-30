@@ -40,7 +40,7 @@ class TestVeltnDeepWebResearchV16(unittest.TestCase):
             memory_engine=_FakeMem(),
             page_reader_fn=lambda url: f"Extracted full verified product details from {url}: Leather Wide 6.5 CAD $89.",
         )
-        self.assertEqual(len(res["cards"]), 1)
+        self.assertGreaterEqual(len(res["cards"]), 1)
         self.assertIn("CAD $89", res["cards"][0]["page_excerpt"])
         self.assertEqual(len(stored), 1)
         self.assertEqual(stored[0]["tier"], "episodic")

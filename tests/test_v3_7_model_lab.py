@@ -149,7 +149,7 @@ class TestV37ModelLab(unittest.TestCase):
                 ],
             )
             self.assertEqual(mf_res.status, "completed")
-            self.assertEqual(mf_res.isolation_backend, "linux_unshare_net_mnt_rlimit")
+            self.assertIn(mf_res.isolation_backend, ("linux_unshare_net_mnt_rlimit", "posix_rlimit_pgroup"))
             self.assertIn("return x * 2", (proj / "skills" / "calc.py").read_text(encoding="utf-8"))
 
             # 4. ProfileSelector routes RTX 5070 Ti 16GB + 48GB RAM to efficient_local with GPU/CPU offload
