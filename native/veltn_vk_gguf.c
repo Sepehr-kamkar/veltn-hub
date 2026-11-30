@@ -8,10 +8,51 @@
 #include <stdint.h>
 
 #ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#include <process.h>
 #define VK_EXPORT __declspec(dllexport)
 #else
+#include <unistd.h>
 #define VK_EXPORT __attribute__((visibility("default")))
 #endif
+
+#include <stdlib.h>
+
+static int vk_auto_threads(void) {
+    static int cached = 0;
+    if (cached > 0) return cached;
+    const char *env = getenv("VELTN_VK_THREADS");
+    if (env && env[0]) {
+        int v = atoi(env);
+        if (v >= 1 && v <= 16) { cached = v; return cached; }
+    }
+    int n = 1;
+#ifdef _WIN32
+    SYSTEM_INFO si;
+    GetSystemInfo(&si);
+    n = (int)si.dwNumberOfProcessors;
+#else
+    long sc = sysconf(_SC_NPROCESSORS_ONLN);
+    n = (sc > 0) ? (int)sc : 1;
+#endif
+    if (n < 1) n = 1;
+    if (n > 8) n = 8;
+    cached = n;
+    return cached;
+}
+
+static const float *g_vk_rope_freqs = NULL;
+static int g_vk_rope_freqs_len = 0;
+
+VK_EXPORT void vk_set_active_rope_freqs(const float *freqs, int n_freqs) {
+    g_vk_rope_freqs = (freqs && n_freqs > 0) ? freqs : NULL;
+    g_vk_rope_freqs_len = (freqs && n_freqs > 0) ? n_freqs : 0;
+}
+
+VK_EXPORT int vk_matvec_ggml_typed_mt(const uint8_t *raw, const float *x, float *out, int rows, int cols, int ggml_type, int n_threads);
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1703,7 +1744,8 @@ static inline void vk_apply_rope_vec(
     int half = rd / 2;
     float eff_pos = (float)pos / (rope_scale > 1e-6f ? rope_scale : 1.0f);
     for (int i = 0; i < half; ++i) {
-        float ang = eff_pos / powf(rope_theta, (float)(2 * i) / (float)rd);
+        float f_scale = (g_vk_rope_freqs && i < g_vk_rope_freqs_len && g_vk_rope_freqs[i] > 1e-12f) ? g_vk_rope_freqs[i] : 1.0f;
+        float ang = eff_pos / (powf(rope_theta, (float)(2 * i) / (float)rd) * f_scale);
         float ca = cosf(ang), sa = sinf(ang);
         if (rope_neox) {
             for (int h = 0; h < n_heads; ++h) {
@@ -1784,12 +1826,13 @@ VK_EXPORT int vk_real_model_forward_token(
     float inv_sqrt_hd = 1.0f / sqrtf((float)head_dim);
     size_t layer_kv_stride = (size_t)max_ctx * (size_t)kv_dim;
 
+    const int n_thr = vk_auto_threads();
     for (int l = 0; l < n_layer; ++l) {
         vk_rmsnorm_opt(x, norm1_w[l], xn, n_embd, rms_eps, rms_plus_one);
 
-        if (vk_matvec_ggml_typed(wq_raw[l], xn, q, n_embd, n_embd, wq_type[l]) != 0 ||
-            vk_matvec_ggml_typed(wk_raw[l], xn, k, kv_dim, n_embd, wk_type[l]) != 0 ||
-            vk_matvec_ggml_typed(wv_raw[l], xn, v, kv_dim, n_embd, wv_type[l]) != 0) {
+        if (vk_matvec_ggml_typed_mt(wq_raw[l], xn, q, n_embd, n_embd, wq_type[l], n_thr) != 0 ||
+            vk_matvec_ggml_typed_mt(wk_raw[l], xn, k, kv_dim, n_embd, wk_type[l], n_thr) != 0 ||
+            vk_matvec_ggml_typed_mt(wv_raw[l], xn, v, kv_dim, n_embd, wv_type[l], n_thr) != 0) {
             return -2;
         }
         if (bq[l]) { for (int i = 0; i < n_embd; ++i) q[i] += bq[l][i]; }
@@ -1888,13 +1931,13 @@ VK_EXPORT int vk_real_model_forward_token(
             for (int d = 0; d < head_dim; ++d) ah[d] *= inv_l;
         }
 
-        if (vk_matvec_ggml_typed(wo_raw[l], attn_out, o_out, n_embd, n_embd, wo_type[l]) != 0) return -3;
+        if (vk_matvec_ggml_typed_mt(wo_raw[l], attn_out, o_out, n_embd, n_embd, wo_type[l], n_thr) != 0) return -3;
         if (bo[l]) { for (int i = 0; i < n_embd; ++i) o_out[i] += bo[l][i]; }
         for (int i = 0; i < n_embd; ++i) x[i] += o_out[i];
 
         vk_rmsnorm_opt(x, norm2_w[l], xn, n_embd, rms_eps, rms_plus_one);
-        if (vk_matvec_ggml_typed(wg_raw[l], xn, gate, ffn_dim, n_embd, wg_type[l]) != 0 ||
-            vk_matvec_ggml_typed(wu_raw[l], xn, up, ffn_dim, n_embd, wu_type[l]) != 0) {
+        if (vk_matvec_ggml_typed_mt(wg_raw[l], xn, gate, ffn_dim, n_embd, wg_type[l], n_thr) != 0 ||
+            vk_matvec_ggml_typed_mt(wu_raw[l], xn, up, ffn_dim, n_embd, wu_type[l], n_thr) != 0) {
             return -4;
         }
         if (use_geglu) {
@@ -1907,12 +1950,12 @@ VK_EXPORT int vk_real_model_forward_token(
         } else {
             vk_fused_swiglu_f32(gate, up, gate, ffn_dim);
         }
-        if (vk_matvec_ggml_typed(wd_raw[l], gate, o_out, n_embd, ffn_dim, wd_type[l]) != 0) return -5;
+        if (vk_matvec_ggml_typed_mt(wd_raw[l], gate, o_out, n_embd, ffn_dim, wd_type[l], n_thr) != 0) return -5;
         for (int i = 0; i < n_embd; ++i) x[i] += o_out[i];
     }
 
     vk_rmsnorm_opt(x, final_norm_w, xn, n_embd, rms_eps, rms_plus_one);
-    if (vk_matvec_ggml_typed(lm_head_raw, xn, logits_out, vocab_size, n_embd, lm_head_type) != 0) return -6;
+    if (vk_matvec_ggml_typed_mt(lm_head_raw, xn, logits_out, vocab_size, n_embd, lm_head_type, n_thr) != 0) return -6;
     return 0;
 }
 
@@ -2110,6 +2153,87 @@ static void vk_typed_pool_ensure(int n_threads) {
     }
     g_vk_typed_pool.initialized = 1;
 }
+#elif defined(_WIN32)
+typedef struct {
+    SRWLOCK mu;
+    CONDITION_VARIABLE cv_start;
+    CONDITION_VARIABLE cv_done;
+    HANDLE workers[VK_POOL_MAX_WORKERS];
+    int n_workers;
+    int initialized;
+    int shutdown;
+    int generation;
+    int active_jobs;
+    int n_active_threads;
+    const uint8_t *raw;
+    const float *x;
+    float *out;
+    int rows;
+    int cols;
+    int ggml_type;
+    int err;
+} vk_typed_win_pool_t;
+
+static vk_typed_win_pool_t g_vk_typed_win_pool;
+
+static unsigned __stdcall vk_typed_win_worker(void *arg) {
+    int tid = (int)(intptr_t)arg;
+    int my_gen = 0;
+    for (;;) {
+        AcquireSRWLockExclusive(&g_vk_typed_win_pool.mu);
+        while (!g_vk_typed_win_pool.shutdown && g_vk_typed_win_pool.generation == my_gen) {
+            SleepConditionVariableSRW(&g_vk_typed_win_pool.cv_start, &g_vk_typed_win_pool.mu, INFINITE, 0);
+        }
+        if (g_vk_typed_win_pool.shutdown) {
+            ReleaseSRWLockExclusive(&g_vk_typed_win_pool.mu);
+            return 0;
+        }
+        my_gen = g_vk_typed_win_pool.generation;
+        int nt = g_vk_typed_win_pool.n_active_threads;
+        const uint8_t *raw = g_vk_typed_win_pool.raw;
+        const float *x = g_vk_typed_win_pool.x;
+        float *out = g_vk_typed_win_pool.out;
+        int rows = g_vk_typed_win_pool.rows;
+        int cols = g_vk_typed_win_pool.cols;
+        int gtype = g_vk_typed_win_pool.ggml_type;
+        ReleaseSRWLockExclusive(&g_vk_typed_win_pool.mu);
+
+        int rc = 0;
+        if (tid < nt) {
+            int chunk = (rows + nt - 1) / nt;
+            int r0 = tid * chunk;
+            int r1 = r0 + chunk;
+            if (r1 > rows) r1 = rows;
+            if (r0 < r1) {
+                rc = vk_matvec_ggml_typed_slice(raw, x, out, r0, r1, cols, gtype);
+            }
+        }
+
+        AcquireSRWLockExclusive(&g_vk_typed_win_pool.mu);
+        if (rc != 0) g_vk_typed_win_pool.err = rc;
+        g_vk_typed_win_pool.active_jobs--;
+        if (g_vk_typed_win_pool.active_jobs == 0) {
+            WakeConditionVariable(&g_vk_typed_win_pool.cv_done);
+        }
+        ReleaseSRWLockExclusive(&g_vk_typed_win_pool.mu);
+    }
+}
+
+static void vk_typed_win_pool_ensure(int n_threads) {
+    if (g_vk_typed_win_pool.initialized) return;
+    if (n_threads > VK_POOL_MAX_WORKERS) n_threads = VK_POOL_MAX_WORKERS;
+    if (n_threads < 1) n_threads = 1;
+    InitializeSRWLock(&g_vk_typed_win_pool.mu);
+    InitializeConditionVariable(&g_vk_typed_win_pool.cv_start);
+    InitializeConditionVariable(&g_vk_typed_win_pool.cv_done);
+    g_vk_typed_win_pool.n_workers = n_threads;
+    g_vk_typed_win_pool.shutdown = 0;
+    g_vk_typed_win_pool.generation = 0;
+    for (int i = 0; i < n_threads; ++i) {
+        g_vk_typed_win_pool.workers[i] = (HANDLE)_beginthreadex(NULL, 0, vk_typed_win_worker, (void *)(intptr_t)i, 0, NULL);
+    }
+    g_vk_typed_win_pool.initialized = 1;
+}
 #endif
 
 VK_EXPORT int vk_matvec_ggml_typed_mt(const uint8_t *raw, const float *x, float *out, int rows, int cols, int ggml_type, int n_threads) {
@@ -2136,6 +2260,30 @@ VK_EXPORT int vk_matvec_ggml_typed_mt(const uint8_t *raw, const float *x, float 
         }
         int err = g_vk_typed_pool.err;
         pthread_mutex_unlock(&g_vk_typed_pool.mu);
+        return err;
+    }
+#elif defined(_WIN32)
+    if (n_threads > 1 && rows >= 256 && (size_t)rows * (size_t)cols >= 65536u) {
+        if (n_threads > VK_POOL_MAX_WORKERS) n_threads = VK_POOL_MAX_WORKERS;
+        vk_typed_win_pool_ensure(n_threads);
+        int nt = n_threads < g_vk_typed_win_pool.n_workers ? n_threads : g_vk_typed_win_pool.n_workers;
+        AcquireSRWLockExclusive(&g_vk_typed_win_pool.mu);
+        g_vk_typed_win_pool.raw = raw;
+        g_vk_typed_win_pool.x = x;
+        g_vk_typed_win_pool.out = out;
+        g_vk_typed_win_pool.rows = rows;
+        g_vk_typed_win_pool.cols = cols;
+        g_vk_typed_win_pool.ggml_type = ggml_type;
+        g_vk_typed_win_pool.err = 0;
+        g_vk_typed_win_pool.n_active_threads = nt;
+        g_vk_typed_win_pool.active_jobs = g_vk_typed_win_pool.n_workers;
+        g_vk_typed_win_pool.generation++;
+        WakeAllConditionVariable(&g_vk_typed_win_pool.cv_start);
+        while (g_vk_typed_win_pool.active_jobs > 0) {
+            SleepConditionVariableSRW(&g_vk_typed_win_pool.cv_done, &g_vk_typed_win_pool.mu, INFINITE, 0);
+        }
+        int err = g_vk_typed_win_pool.err;
+        ReleaseSRWLockExclusive(&g_vk_typed_win_pool.mu);
         return err;
     }
 #endif

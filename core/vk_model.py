@@ -447,6 +447,7 @@ class VKModel:
         ones_emb = np.ascontiguousarray(np.ones(self.cfg.n_embd, dtype=np.float32))
         self._ones_emb = ones_emb
         self._final_norm = self._norms.get("output_norm.weight", ones_emb)
+        self._rope_freqs = self._norms.get("rope_freqs.weight")
 
         def _p_arr(ptrs: list[int]) -> Any:
             return (ctypes.c_void_p * L)(*ptrs)
@@ -591,6 +592,11 @@ class VKModel:
 
         if self._c_ready:
             vk = get_vk_lib()
+            if hasattr(vk.lib, "vk_set_active_rope_freqs"):
+                if self._rope_freqs is not None:
+                    vk.lib.vk_set_active_rope_freqs(self._rope_freqs.ctypes.data, int(self._rope_freqs.size))
+                else:
+                    vk.lib.vk_set_active_rope_freqs(0, 0)
             if self.kv_quant == "q8" and hasattr(vk.lib, "vk_real_model_forward_token_q8kv"):
                 rc = int(vk.lib.vk_real_model_forward_token_q8kv(
                     x.ctypes.data, self.cfg.n_layer,
@@ -656,6 +662,11 @@ class VKModel:
             xs = np.ascontiguousarray(np.stack([self.lookup_embedding(tid) for tid in rem], axis=0), dtype=np.float32)
             vsize = int(self._output_tensor.shape[0])
             out_buf = np.zeros((len(rem), vsize), dtype=np.float32) if return_all_logits else self._logits_buf
+            if hasattr(vk.lib, "vk_set_active_rope_freqs"):
+                if self._rope_freqs is not None:
+                    vk.lib.vk_set_active_rope_freqs(self._rope_freqs.ctypes.data, int(self._rope_freqs.size))
+                else:
+                    vk.lib.vk_set_active_rope_freqs(0, 0)
             rc = int(vk.lib.vk_real_model_prefill_tokens(
                 xs.ctypes.data, int(len(rem)), int(start_idx), 1 if return_all_logits else 0,
                 self.cfg.n_layer, *self._c_tables,

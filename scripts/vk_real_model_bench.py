@@ -292,10 +292,18 @@ def run_real_model_benchmark(gguf_paths: list[Path], download: bool = False) -> 
                 llm.eval(toks)
                 llama_prefill_s = max(time.perf_counter() - t_l0, 1e-6)
                 llama_logits = np.array(llm._scores[:len(toks)], dtype=np.float32)
+                t_ldec0 = time.perf_counter()
+                next_l = int(np.argmax(llama_logits[-1]))
+                for _ in range(8):
+                    llm.eval([next_l])
+                    next_l = int(np.argmax(np.array(llm._scores[llm.n_tokens - 1], dtype=np.float32)))
+                llama_dec_s = max(time.perf_counter() - t_ldec0, 1e-6)
 
                 min_v = min(vk_logits.shape[1], llama_logits.shape[1])
                 diffs = np.abs(vk_logits[:, :min_v] - llama_logits[:, :min_v])
                 max_diff = float(np.max(diffs))
+                pos0_diff = float(np.max(diffs[0])) if diffs.shape[0] > 0 else 0.0
+                pos_gt0_diff = float(np.max(diffs[1:])) if diffs.shape[0] > 1 else 0.0
                 top1 = float(np.mean(np.argmax(vk_logits[:, :min_v], axis=1) == np.argmax(llama_logits[:, :min_v], axis=1)))
                 top5_hits = 0
                 for i in range(len(toks)):
@@ -327,8 +335,10 @@ def run_real_model_benchmark(gguf_paths: list[Path], download: bool = False) -> 
                     "perplexity_vk": ppl_vk,
                     "perplexity_llamacpp": ppl_l,
                     "ttft_ms_vk": round(vk_prefill_s * 1000.0, 2),
+                    "pos0_max_diff": round(pos0_diff, 5),
+                    "pos_gt0_max_diff": round(pos_gt0_diff, 5),
                     "decode_tok_s_vk": round(8.0 / vk_dec_s, 2),
-                    "decode_tok_s_llamacpp": round(len(toks) / llama_prefill_s, 2),
+                    "decode_tok_s_llamacpp": round(8.0 / llama_dec_s, 2),
                     "vk_verified": verified,
                 })
             except Exception as exc:

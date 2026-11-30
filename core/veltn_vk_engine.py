@@ -121,8 +121,15 @@ def detect_vk_cpu_simd_flags(os_name: str, arch: str, compiler_kind: str) -> lis
             except Exception:
                 pass
         elif os_name == "windows":
-            # Conservative default unless explicitly enabled via env
-            has_avx2 = os.environ.get("VELTN_VK_AVX2", "0") == "1"
+            env_avx2 = os.environ.get("VELTN_VK_AVX2", "").strip()
+            if env_avx2 in ("0", "1"):
+                has_avx2 = env_avx2 == "1"
+            else:
+                try:
+                    # Win32 PF_AVX2_INSTRUCTIONS_AVAILABLE == 40
+                    has_avx2 = bool(ctypes.windll.kernel32.IsProcessorFeaturePresent(40))
+                except Exception:
+                    has_avx2 = True
             has_fma = has_avx2
         if compiler_kind == "msvc":
             return ["/arch:AVX2"] if has_avx2 else []
@@ -440,6 +447,9 @@ class VeltnVKLib:
                         ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
                     ]
                     lib.vk_real_model_forward_token_q8kv.restype = ctypes.c_int
+                if hasattr(lib, "vk_set_active_rope_freqs"):
+                    lib.vk_set_active_rope_freqs.argtypes = [ctypes.c_void_p, ctypes.c_int]
+                    lib.vk_set_active_rope_freqs.restype = None
                 if hasattr(lib, "vk_real_model_forward_token"):
                     lib.vk_real_model_forward_token.argtypes = [
                         ctypes.c_void_p, ctypes.c_int,
