@@ -69,7 +69,29 @@ def _write_full_gguf_v3(
     def _add_f32(k: str, v: float) -> None:
         kvs.append((k, 6, struct.pack("<f", float(v))))
 
+    def _add_str_arr(k: str, vals: list[str]) -> None:
+        arr = bytearray(struct.pack("<IQ", 8, len(vals)))
+        for s in vals:
+            sb = s.encode("utf-8")
+            arr.extend(struct.pack("<Q", len(sb)) + sb)
+        kvs.append((k, 9, bytes(arr)))
+
+    def _add_f32_arr(k: str, vals: list[float]) -> None:
+        arr = bytearray(struct.pack("<IQ", 6, len(vals)))
+        for v in vals:
+            arr.extend(struct.pack("<f", float(v)))
+        kvs.append((k, 9, bytes(arr)))
+
+    def _add_i32_arr(k: str, vals: list[int]) -> None:
+        arr = bytearray(struct.pack("<IQ", 5, len(vals)))
+        for v in vals:
+            arr.extend(struct.pack("<i", int(v)))
+        kvs.append((k, 9, bytes(arr)))
+
     _add_str("general.architecture", arch)
+    _add_str("general.name", f"veltn-synthetic-{arch}")
+    _add_u32("general.file_type", 0 if weight_type == 0 else (1 if weight_type == 1 else 7))
+    _add_u32(f"{arch}.vocab_size", vocab)
     _add_u32(f"{arch}.block_count", n_layer)
     _add_u32(f"{arch}.attention.head_count", n_head)
     _add_u32(f"{arch}.attention.head_count_kv", n_kv_head)
@@ -77,7 +99,14 @@ def _write_full_gguf_v3(
     _add_u32(f"{arch}.feed_forward_length", n_ff)
     _add_u32(f"{arch}.context_length", 1024)
     _add_f32(f"{arch}.attention.layer_norm_rms_epsilon", 1e-5)
+    _add_u32(f"{arch}.rope.dimension_count", head_dim)
     _add_f32(f"{arch}.rope.freq_base", 1000000.0 if arch in ("qwen2", "qwen3") else 10000.0)
+    _add_str("tokenizer.ggml.model", "llama")
+    tok_list = ["<unk>", "<s>", "</s>"] + [f"▁t{i}" for i in range(3, vocab)]
+    _add_str_arr("tokenizer.ggml.tokens", tok_list[:vocab])
+    _add_f32_arr("tokenizer.ggml.scores", [0.0] * vocab)
+    _add_i32_arr("tokenizer.ggml.token_type", [3, 3, 3] + [1] * max(0, vocab - 3))
+    _add_u32("tokenizer.ggml.unknown_token_id", 0)
     _add_u32("tokenizer.ggml.bos_token_id", 1)
     _add_u32("tokenizer.ggml.eos_token_id", 2)
 
