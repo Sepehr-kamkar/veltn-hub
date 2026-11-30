@@ -4,8 +4,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import shutil
 import subprocess
 import sys
+
+
+def _normalize_cmd(cmd: list[str]) -> list[str]:
+    out = list(cmd)
+    if out and out[0] in ("python3", "python") and (os.name == "nt" or not shutil.which(out[0])):
+        out[0] = sys.executable
+    return out
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional
@@ -85,6 +94,7 @@ class SystemWorkEngine:
                 reason=f"Deduplicated against existing System Task {existing_job}.",
             )
 
+        heldout_test_cmd = _normalize_cmd(heldout_test_cmd)
         # 1. Measure baseline on held-out checks before touching anything
         base_proc = subprocess.run(heldout_test_cmd, cwd=str(project_dir), capture_output=True, text=True, timeout=20)
         baseline_passed = base_proc.returncode == 0
@@ -196,6 +206,7 @@ class SystemWorkEngine:
             status=TaskStatus.RUNNING,
         )
 
+        heldout_test_cmd = _normalize_cmd(heldout_test_cmd)
         # 1. Baseline check
         base_proc = subprocess.run(heldout_test_cmd, cwd=str(project_dir), capture_output=True, text=True, timeout=20)
         baseline_passed = base_proc.returncode == 0
@@ -250,7 +261,7 @@ class SystemWorkEngine:
             fp = project_dir / rel_f
             if fp.exists():
                 ah.update(rel_f.encode("utf-8"))
-                ah.update(fp.read_bytes())
+                ah.update(fp.read_text(encoding="utf-8", errors="replace").encode("utf-8"))
         activated_digest = ah.hexdigest()
         digests_match = bool(outcome.success and tested_digest == activated_digest)
 

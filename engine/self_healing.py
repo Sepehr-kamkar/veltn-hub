@@ -141,7 +141,9 @@ class SelfHealingCICD:
             )
 
             # Stage 1: Test candidate in a SEPARATE workspace copy inside a resource-limited worker
-            cmd = test_command or [sys.executable, "-m", "unittest", "discover", "-s", "tests"]
+            cmd = list(test_command) if test_command else [sys.executable, "-m", "unittest", "discover", "-s", "tests"]
+            if cmd and cmd[0] in ("python3", "python") and (os.name == "nt" or not shutil.which(cmd[0])):
+                cmd[0] = sys.executable
             with tempfile.TemporaryDirectory(prefix="omniedge_cand_", ignore_cleanup_errors=True) as tmpdir:
                 cand_root = Path(tmpdir) / "candidate"
                 shutil.copytree(self._root, cand_root, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".git", "data"))

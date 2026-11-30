@@ -141,8 +141,16 @@ class ComponentLifecycleManager:
                     ]
                 pmc = _PROCESS_MEMORY_COUNTERS()
                 pmc.cb = ctypes.sizeof(pmc)
-                hproc = ctypes.windll.kernel32.GetCurrentProcess()
-                if ctypes.windll.psapi.GetProcessMemoryInfo(hproc, ctypes.byref(pmc), pmc.cb):
+                k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+                k32.GetCurrentProcess.restype = ctypes.c_void_p
+                hproc = k32.GetCurrentProcess()
+                get_mem = getattr(k32, "K32GetProcessMemoryInfo", None)
+                if get_mem is None:
+                    psapi = ctypes.WinDLL("psapi", use_last_error=True)
+                    get_mem = psapi.GetProcessMemoryInfo
+                get_mem.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong]
+                get_mem.restype = ctypes.c_int
+                if get_mem(hproc, ctypes.byref(pmc), pmc.cb) and pmc.WorkingSetSize > 0:
                     return round(pmc.WorkingSetSize / (1024.0 * 1024.0), 2)
             except Exception:
                 pass
