@@ -257,7 +257,8 @@ def run_real_model_benchmark(gguf_paths: list[Path], download: bool = False) -> 
             if not dest.is_file():
                 try:
                     res = download_file(target["url"], dest, timeout_s=120)
-                    if getattr(res, "ok", False) and dest.is_file():
+                    ok = res.get("ok", False) if isinstance(res, dict) else getattr(res, "ok", False)
+                    if ok and dest.is_file():
                         gguf_paths.append(dest)
                 except Exception:
                     pass

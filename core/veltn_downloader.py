@@ -444,3 +444,25 @@ def download_file_resumable(
         "transport": transport,
         "warning": warning,
     }
+
+
+def download_file(
+    url: str,
+    dest_path: Path,
+    *,
+    timeout_s: float = 120.0,
+    expected_sha256: str = "",
+    fallback_urls: Optional[list[str]] = None,
+    max_retries: int = 3,
+    allow_cli_fallback: bool = True,
+) -> dict[str, Any]:
+    """Convenience wrapper over download_file_resumable() accepting timeout_s."""
+    return download_file_resumable(
+        url,
+        Path(dest_path),
+        expected_sha256=expected_sha256,
+        fallback_urls=fallback_urls,
+        max_retries=max_retries,
+        timeout=timeout_s,
+        allow_cli_fallback=allow_cli_fallback,
+    )
