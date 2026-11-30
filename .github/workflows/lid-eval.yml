@@ -1,0 +1,68 @@
+name: Veltn-Core Real-Corpus Language-ID Evaluation
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * 1"  # Weekly Monday 05:00 UTC
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  lid-real-corpus-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download Tatoeba / FLORES-200 real labeled corpus & build held-out manifest
+        run: |
+          python3 benchmarks/multilingual/eval_lid_100plus.py --download
+
+      - name: Verify LID thresholds (>=95% overall, >=90% per script family) when corpus evaluated
+        run: |
+          python3 - << 'EOF'
+          import json, sys
+          from pathlib import Path
+          data = json.loads(Path("docs/lang_detector_105_latest.json").read_text(encoding="utf-8"))
+          if not data.get("evaluated"):
+              print("FAIL: Real corpus was not evaluated on connected CI runner:", data.get("status"))
+              sys.exit(1)
+          overall = float(data.get("overall_accuracy") or 0.0)
+          print(f"Overall LID accuracy: {overall*100:.2f}% ({data.get('samples_evaluated')} real sentences)")
+          if overall < 0.95:
+              print(f"FAIL: Overall accuracy {overall*100:.2f}% < 95%")
+              sys.exit(1)
+          for fam, stats in (data.get("family_accuracy") or {}).items():
+              if float(stats.get("accuracy", 0.0)) < 0.90:
+                  print(f"FAIL: Family {fam} accuracy {stats['accuracy']*100:.2f}% < 90%")
+                  sys.exit(1)
+          print("PASS: All real-corpus LID thresholds met.")
+          EOF
+
+      - name: Upload LANG_DETECTOR_REPORT.md & manifest artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lid-real-corpus-report
+          path: |
+            docs/LANG_DETECTOR_REPORT.md
+            docs/lang_detector_105_latest.json
+            benchmarks/multilingual/lid_eval_manifest.json
+
+      - name: Open PR with updated real-corpus LANG_DETECTOR_REPORT.md
+        if: github.ref == 'refs/heads/main'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "eval: update real-corpus LANG_DETECTOR_REPORT.md"
+          title: "Automated Real-Corpus Language-ID Evaluation Update"
+          body: "Automated weekly/manual Tatoeba/FLORES-200 language identification evaluation report."
+          branch: automated/lid-eval-report
+          add-paths: |
+            docs/LANG_DETECTOR_REPORT.md
+            benchmarks/multilingual/lid_eval_manifest.json

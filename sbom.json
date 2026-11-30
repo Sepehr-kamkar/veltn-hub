@@ -1,0 +1,2016 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": "1.0.2",
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "Veltn-Core",
+      "version": "1.1.0"
+    },
+    "timestamp": "2026-11-30T03:47:04.263089+00:00"
+  },
+  "components": [
+    {
+      "type": "file",
+      "name": "Build_Veltn_Commercial.cmd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ee6d96fdfe7504fec6f4250bfb70c9e244156a15bafd8eb46d302c781b7dfb23"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "CHANGELOG.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f651920107c0071760875edf305d9c6dde2a9b6af70dd20ba7d6e78d97e6db31"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "Dockerfile",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f492ba2bc63ae006b29c1f5de49ce29ba15008a70efd2972938493ca3393dd1e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "EVIDENCE_MATRIX.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7e1f083e107abd5f2930b93cfed143af191da18b8e38363ad88669190a82f2c0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "INDEPENDENT_MODEL.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dc262fcbc761e9fe577ab90738c61354e16d4e31c16c19524a2c1982193924b9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "MIGRATION_v2_9_to_v2_10.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "db539ece00462b60e565f9645f31c24157049e9cba97c376b004d87d855718f5"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "MIGRATION_v3_0_to_v3_1.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c8c3c1b9767b159721aecafb791093963b7b2d2c77ce2a075d34d4f3c23972c1"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "MIGRATION_v3_1_to_v3_2.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "767ca794a12f9f0f901b6335528463fa7bc517af2d93f01b9897cdc96167d113"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "MIGRATION_v3_2_to_v3_3.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9a993a689d44fffbaf6c6e911a79ab6af82ec767934635d5f72a3cc6a7686afb"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "MIGRATION_v3_3_to_v3_4.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7f714d418e5af76a5290e962c926604091876f1a9e1636ebe141a8cf6964418d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "MIGRATION_v3_4_to_v3_5.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fca79c0a3b0222a75f5cb0f658fadfc32423cff73dbe81423fbd49ed1f2f730e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "MIGRATION_v3_5_to_v3_6.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "33135612770512385c4c03d066ea8083619596502f1925ee9590a3784e5e3a1b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "MODEL_LAB_PILOT_SUMMARY.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a54d6987eeee43943884c58306e720d88c481587a7b99be1b305240ee7fb4ec0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "MODEL_LAB_REPORT_v3_7.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "764242478aef0eb4a4b9d8d91359d22065713da99227c55feb172211c2e9bb4b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "OPERATIONS_EN.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "997bd6970ff80af99689b80079e6a2675394ca172a1db0c979543c782a9bac6b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "P2P_OPERATIONS_EN.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8bbb61df1082ebead202a248e50a79b1f2ee4044cfde8bb8d0202ad5860deecc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "QUICKSTART_FA.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9f1527728e35b3c71d025c3855d783db9142b854a2cefef1c401bb899281a4a9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "README.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "520d64b8515072b1e64efdc4012de090471cfe4b99cc4f2f6eb1e4a0c8cda986"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "RELEASE_REPORT.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9fffa97ce3187b1a44421b6c183e483299595061090d706cf61593179ca6f2af"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "RELEASE_REPORT_v3_6.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "60fe6cf2056e69354b5c46aa02a46ac11fcb51b5d4f6a0f4574302115c5a7fd0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "Restart_OmniEdge_Nexus.ps1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f18c7b2d7c761da668c1c5eb2a203e108c8ce73b38a2cc5f83c4e26476b53f4d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "SIGNING_PROCEDURE.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fc6d4ce2d4bee017826b8b396949aa483602ce5624bacdaf85df7ff429fb0d09"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "Start_Veltn.cmd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5fd23da1aad0c3e3ac3d1157d7f27589742da79d11a730a99770b33446ee8b9f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "Start_Veltn.command",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "47bdfe0b4a95361f0e10feec42e6841bb11e6562986a6bc131e2ded3f8625e9d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "UPSTREAM_COMPARISON_MATRIX.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d12a1d412d66cddb3b60984b82bd93cfcab3d2e2c1bcc51b3d0d9d88b7199a37"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "WINDOWS_SETUP_TEST_REPORT.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "891d7f163b9fbf26226a5a2a8d4456c336350500c82348bc643892d68ff6d9fc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "benchmarks/frozen_benchmark_v2_2.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a2ad91fc0a098c9f8660c8d919f742ba9ff624ad758427af4cc7d0017dc65807"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "benchmarks/run_benchmark.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7af137996fd9aa7f2ee399575c07d697571f597c4465bd50bb8aef08d3ab8357"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "benchmarks/v2_1_baseline_bench.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5466ba9829dadf0d6a51fab90901272f7327ccd150c70b10110098feeb631cbe"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "benchmarks/v2_2_release_bench.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9e144f409ec1183db02a1c6989df8a58c151bf864e3ca72c6ec9236d2a5da571"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "benchmarks/v2_3_release_bench.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "be53eed244fd1cc9d2b8ceeab7478a71217becfe5ac5cbc2314fe297876f77b8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "benchmarks/v2_4_release_bench.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "50b36642d96dfc835a3e7bbed9ca4cbd8ec786eaaa90f78eeb2c564f6c7f7064"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "benchmarks/v2_5_release_bench.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "522209b18e9e38c1c394737b1fbb907517013668431c5f2d4649edf0ee6bed79"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "benchmarks/v2_6_release_bench.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9fecb71ef2df66c190356eb4ae3f0fa01d117e9944bad392cbda7824303e2b2d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "benchmarks/v2_7_release_bench.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3240533b46f3c927fe5339e8f3312d69109b53a4534c540615da2b0d45ef2388"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "benchmarks/v2_8_release_bench.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "26b5778e165e9b32d5506b595d27d1eb52784768db003a2942755c1ce96b1f47"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "benchmarks/v3_1_frozen_benchmark.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9a3cccaf460896826f3c48f2f459f305933e834c28ecb7e89f70292c9be39452"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "benchmarks/v3_frozen_benchmark.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dfa3236ee97d7100d9169e1c8724bf31ac6a4381541bd5063b68e5ef8396da18"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "build_veltn_commercial.sh",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3ca25d744c62ecf2c41cf7cf6129ca978634b1417baf77082afe5b580a52eef4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "cli/__init__.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "cli/main.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "32feffe4a61efbf87ad6aedb10b91f8791a69ceb359b7129628cfdbe07b53bf3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "compute/__init__.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a1eee47fbcd2dec78b1f54fe98a0a4eb18a03bff3ba1f93cebdbd22946fbf09a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "compute/adaptive_admission.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4c0a96d5680aeb56561ca85095c71aab3cdbac2a902994b77b8b4bb0c7ce1c1c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "compute/coordinator.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7c0a6e56b9c3b91f3318d5922da8c1d86ebe2ad62b5369e11417331bbbe04511"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "compute/runner.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "db147128de6fd328cc479697f51aa434eb391965b52e07dbf77141d6873a3b09"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "compute/worker.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f3e78b56a77b7625973b671b84a3d818292b67fb5e41889e7cd0456e02799bc9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/__init__.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/ai_connections.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "13f515f0b526c115b66f72f0d2eb2adc4f2a4208fe9f71bd98a07fc5a30d9446"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/ai_council.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4e654dd2a2cd0baf68aa38669ce1bc3bfd10dd23e6722363125db0dc923dc2a8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/attachments.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "02cd94cff5a51474ad1490873db87d0ad54e9acac7dd46880e4705a721e6e788"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/backends.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6c0727cc614e1bf2f34f14f773bb5a6fdd1f7a65ddf4aa82e219bc8c756a8d80"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/capability_registry.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a9696e94f0a024adcaf6e93b2ef47255275de455cd6140d9c3413ad001d9da81"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/contracts.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "56faed3a44293f39e018ede95cd7f83ec23d6f0c432aae96ab35377ff0943197"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/default_policy.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "64697155e0c3beac9796a056c110c34e7d53f23036d6b322715854f804611eb1"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/dependency_manager.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3fee4665cb5874e35ef6875726c1762cf8cabbc4a9344769e745c1d9bf8c36b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/dependency_resolver.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dea720fb11f266e363a44b8622768f6892f41470f63a62171d09dd0d2ab099ae"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/desktop_launcher.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e1aee0e4ec7b6d209376f3b6f198cdb1ced07717e3c834f10f4d171a5c991607"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/download_policy.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5ba2518a86418ae18bcfb0ac71b492c1a91d1ad056045bd6eff16c9052815733"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/first_launch_setup.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "eed8614d53c74b9ad3d2132f9c3451b733c711c3a3b2103815941eddf99cf841"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/hal.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e847983787a13bd007343987b5f4d7768572e366b9e7557dc247eab6714729a8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/inference_daemon.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "97773fe80de3eb5746cbc2785f949ce6e2d128c728887454bb83c8e31e3ed948"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/lifecycle.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "20371ace809ec0f0e7ed0eacbd00be3ce7a3f77bc272e879178f452515a1ecbb"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/model_fit.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7f920b07a3f6f3e977cce2adf03cab9b85015ffef2632b7bcc24da5349e025d3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/model_manager.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f3ae797d4e663c2bbe9fe3b7d62af3db66c729b10d3e648fecb2d6ccc27d0f97"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/model_registry.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "daf3c62dd790594d31275234cb2ba0f2c418fe5047be94c204fb3c6f3d964917"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/multilingual.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "91e527b7d5ef1870639d0cc99fdbd7e0749468e411e85aa909f23dae688f8871"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/multimodal.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "39a46e909a0e94b437d09b6f35bf48a0cdb418e4f5b557b9e436286444abc617"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/multimodel_executor.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "25553d3b956f7990c25f09ca1c9a2819096aa3234ea3ca461a66dbe6cc7d3894"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/native_bridge.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a8d00454414666089e1323a81b2352674d26349c47744033106b975baeb0789b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/node_discovery.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cb3d8de2a21fe9ab8ff4a19fd0c5095c285e55ad29c7a237ede44c23307dfa01"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/node_sync.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8bc6ed892f32d5b83d6beb33c7caaa53c3d1d84c50f488c2c8872b89da937c35"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/orchestrator.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b55bd46387cd542af87299876d127bb7814d92c802eaf8d52a5e8db5707ddd47"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/policy.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "097ae6660b222d094812f08df851b18677599f0035b60d56102fd6b69f21302b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/router.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5f62d9806aecf90101ed315a833e3a5cb878b0807fef2a707b013bd724c4a0be"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/runtime_paths.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7822de8d04c28c30e1a79851b198e6787e19c093bb185711cfab37a6274f6ae6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/style_learner.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ad0bac24a439f7f704bfadf0763002f5a626a18c6995779213a3976abcce042c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/system_one.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "758deb27fe2f0119ce1f332b9569f6df683dbcff9ac4cea322197fda38cebf6d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_a2a_engram_prm.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b3e48568345168e721e336c78e5cdddcc68fe661b5dc0862499f8a89dacff652"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_accelerator.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "24bb7f091da5e1434034672ae72488ac2d44dae8be68cdd3e9ffaf8aea7bbf44"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_action_executor.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8d2c2e2ef347f805ffe434ca725fbeb7d808fa795ff24035ae53fd3b01423718"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_autopilot.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e8690faa323f4eb6fb6ac71d65bcdf76b45cf0bc3a74896e0d1b0b7b1b507714"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_autorouter.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c47d5c52e794e7793106f583760cb3ace890299fa26f22ea862398e44301aebf"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_browser.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8f08fe9c7a833d15be3b3a60a45cfbcca1c351491a64eb49bbf5adce84a9c889"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_compound.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e23f601f5c327d423f050642fcee87d3b99ab30d21e2119238e8d109d31b52bf"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_diagnostics.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9f31c02e43264e324624786a15410942fd4c1e26254e0b467fc5000d31354a8b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_downloader.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "44bb9da6ca9be6f63546df173dba7bcc4322a220f469ea45e811415b26c36618"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_engine.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a348d15744105412fb78779ac24faeccc36568d8b4a528871cf32ad08aec7ae6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_evolution.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "883d9e72c5b02625e7008c3aac00da449b259f06090c04eb028b38d696aa3c43"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_evolution_loop.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1820183f1deb1e10271b763a62da7e4949667c955c191337430a4d5c78e2b332"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_fusion.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7556586e5786684184d71ccd7dc0dbb9cf0a2cacde7aacf82a541e534029f1a2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_guardrails.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a4627371d90263264c24a3386962df76247df46717e9298591b3cf6213d18f67"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_hipporag.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "503d3b28166e6c467a4d32a77869bcfacb4aed83ac4fb5a30853f8dc9dda9741"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_https.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bc1b4772535abec964b16b0ef6566be359cac288077779ee2df9f40c8e00b884"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_hub.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "37fe4d5f8bd01e7e142941d9797fb3ff155da34cb2edb24089d45e64e5e23234"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_i18n.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "937dedacda840d30907389b36b21e9685fd2c2e1011aaee1a242d69e04633db0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_intent.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0910f87f2662a8c579ea75b18ac24936c40c51a96fc597db9c65eb32ff3805fc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_knowledge.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f8330d5ced67d95f36c5a7a31d8d6d2f1b6a00999550014dabf200b5b523a059"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_long_term_memory.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2e2554c8de90cf29ca4f8b2bad3e83f1dd88ea293e0f55f762f7a10ea60fecee"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_mcp.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "151b8cc496564223c8b5346ff425288d737eddc4d2be9d4ab3d036f35e73e984"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_model_catalog.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d0bc1169706ecc98285af8840ff9e996ee3e6e659df03f2d02f819b411abc132"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_native.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a30513e9dc1a7616a4bdabf75e40fedd82fc07047ca660992fa466dd91798569"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_neuro_dna.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ef34fddfa96e300cf52e9291626e7141c957dfd5918d5994e6465385ba7afcbc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_omnimodal.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "739acf3f457eda7f5f17762039a23840a9ff2898198a14de2fab8117be1bc68c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_polyglot.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2134503cc89c2330fd0dd8e8e9d384d672c444fffb8fe51a39d974fc79d70410"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_quantum.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2eefdf38ef713b48a8e672f866f3ee70fcaac61ecb63ce7fd2bbaa6f8cb035b4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_relay.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4227c4ade54b56a172fa3b19e1e6ab4ec79b272dd3a9acc56bb01d14ac1daf39"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_rsi.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6c2ca401bc0f04bd744d9d7a280e414b7c30d4a335feb446c706b5c0fb329e50"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_self_healer.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a1044ff22e2a8c7933067788e61d5414a3fb5e52d6b6f35b9111cff6f0a921af"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_session_memory.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6e7c7209a0538625138a9b7c69aac106e94ae42d55df67578ca93792474dd224"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_settings.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4c0663002a4fec519180b8bba943f7326f4bc1e683cf0e6ca54c833e7b7eb343"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_skills.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "eb9104396e55268585b3b90ff7cf122f26138e07b4a3a56c8dc83da17c03d0b8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_trainer.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ce77058ebe86565bebf31a3dafec550434e357cfbc581af3e0e0c59355db4dfe"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_turboquant.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c6f90f687946d3e9063bbdc7ba21487a54da4cc52c8566eaeb0ea0280f8d4f14"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_updater.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bb964399652f0f9da3c71665a2f057ed584215670c4d19f859f15f524c951807"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_vectordb.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "58de109386a5749d508b01e5586d63ec331bc542fb28c01ecd542fef5b4a46f6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_voice_pipeline.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b7c713a29c73b6c48471dc0edef6374ada90ef4dfb2933bb049adaa325a957b6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_voice_tts.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0cef136ab6bc7b452d118daf7a88ec7501f6d8f318fcb804f91bdc4ad9353c73"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_warroom.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6564b804f94b9e24b368990e43a42e948612ec92b2f631c39aa0c5554e17ee62"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/veltn_web_research.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "271bc1894e2da19f25f3b00ec7604f9fa4a284fa70ca51835ca065c9d7c3e194"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/version.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3cb8867347246ef43a2b1869684ce347a4e104bb02c488ca75d55d07321e8451"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/voice_setup.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "303876697dc3a0018ce73f2a7569ef5c9ddc593686b3ab6e07767ffc2cf2199b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "core/win_silent_subprocess.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c31c60009bde43f3c774e3e6454fe3cb8509ec03c3075d3805857534ab698241"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "deploy_kits/https_reverse_proxy/caddy_omniedge_relay.Caddyfile",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e7021cdfb9e5e4d1e8d42ecb2cf60c42896c13f84057069b0a636ddd7432eb8b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "deploy_kits/https_reverse_proxy/nginx_omniedge_relay.conf",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2170506b2a19285c6486b063e21741eb11ada1eaeb90c91b8c1ea8dd951ef51b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "deploy_kits/static_mirror/README.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "85b53ec7378996c0d7ae1fc69ec07f1425e58b58ffa8dacd0c2714440d2dacc2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "deploy_kits/vps_bundle/deploy_vps.sh",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "50ce118b984097e69706cf5e5a4a7c993c34c2e77061c10714bc2e2557058507"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "deploy_kits/vps_bundle/docker-compose.relay.yml",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fb2389eacc1de4c436e12491142d931f4e6e0fe0e4c313c5aeb2cc58941e0ee3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "deploy_kits/vps_bundle/omniedge-relay.service",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f225bec3dca8d398d37cf888d0c75326038166cf7ed956f96b0c5d39b46e3f67"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "deploy_kits/vps_bundle/omniedge_relay_node.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4ffdc983b05ca36d882f7a0bc6c27080ef87ad4305e7388d14b368c7b840eabd"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "deployment_policy.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "298defea2a0431cf504d4c733fb4b7623e2f33dda14431ee4e37cdeae285d537"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "docker-compose.yml",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d9d7809afdf38cae15260acfcb546ce2a6548920376f30a4ae753bf52c97f97a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "engine/__init__.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "engine/advanced_math.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bde75b35350c054521750156b47704a45f95d64808489ab65993db456679cea8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "engine/agents.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0d9a8f8351a50ff17df52ed561008f17aa9836571e6aeb6c8cee8806033d9bc5"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "engine/coding_engine.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "058be97374e1c4572d56894e5eb0ab11547bb31f4a92dd0b1165137553f8a2e2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "engine/math_engine.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c61b6debd13ceeca1cd1a6d2bbec62af0cd144ff3567d3770f316da78770d912"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "engine/multifile_coding.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c292766afb3cccc29f277cb5b225fc2ab25f2c3d1cb8dfec65ed393da20667e5"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "engine/planner.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f3186de3d11b17713d41a7930062574c5b51457a26415e826c0d58eb7e29fdf5"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "engine/self_healing.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "51984eb086c263b6422f2ca74c24d4fdcd6ea48c2d045bd3b0bf6c3962818378"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "engine/self_upgrade.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "81a6e5530e310595a267a265a412f806363e9624fd5482e49d59c0d3c2b0d790"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "engine/skill_registry.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4b5af3bd675596be4e361781453902ae91fb7eb8f5880579d65e4686d5b42ccf"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "engine/source_repair.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5a7b7bc90a41a6eef525a77dc4abbdd607188517ec513c65409083671c581929"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "engine/system_work.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "39c86f73984628931931ec0a2dc942372f38ebe06e8aa0835ceb10e68c97dbb6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "engine/task_engine.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b92f5a43562c30191754d23349c0608d0c57db07237b32ed330e473bf623e1e6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "firewall/__init__.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "firewall/auth.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "512c2394ac9589d5eef3e0f73e64abe60fea4868668c2d88b2e7a138609cd5c3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "firewall/hallucination_shield.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1517434cd4a690af792147636ede513b38bea48f519a12bd2926c75f818cbde4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "firewall/supervisor.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "970f28ecad89109f356c862f64d6d7c7c66f894831fe36ac238f02e03c5b6c0e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "gateway/__init__.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "gateway/http_runner.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0d1945ce64ea688c426defd1c02eac0cec5338b12d48aacc35bbe60089c86163"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "gateway/mcp_gateway.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c55ffeea5265dbaa4db1554a810da24258b2f8936d48bcdd0bf783ff1e634f8b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "gateway/web_research.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3330fc2e602221237bb21fd56185df73d5bc49315e60563daadf7e22a42f3618"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "install.sh",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3bbb839701cc6dc12944c7346dea5c4ba99327fa8fa16a99a3e3e9c8fb65e641"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "installer/windows/build_windows_installer.ps1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e42c4dd7d9544eeec31361be4d4e653202bb3d7fdca93bdf9a0ac557626e6f57"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "installer/windows/omniedge-launch.vbs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c25ca5d4548e7a5269d933421df0be329fc3d7932b940f23482e6590a4d9f9d0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "installer/windows/omniedge.ico",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "706d01572d1f48df849987a124e12914ee3ee1d3eff8097fedd78f183fa08a67"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "installer/windows/omniedge_launcher.ps1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7ddfd20d2b1490ee7c5b736c5aa5ba7476014b190811b16a53dee1ce95e61523"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "installer/windows/omniedge_setup.nsi",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5f2ee1abaa479b9ea24081983d1f5cd6223779bd13944ab85859b0c20374673e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "installers/linux/omniedge-nexus.desktop",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "51fb01073e50dcbd6d04dac8f2d59a02ea1a0f878de53fc12d6e4132b546b68e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "installers/macos/launch_omniedge.command",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9d5964606ef77d94f7f5df901745598e866c8395b2191589c0d937e55f1b6045"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "installers/windows/OmniEdgeNexus.bat",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1bb36c9c026ee5678decc1452c06aafe2c1ba6cee664715167810225ee13169a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "installers/windows/install_per_user.ps1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "88f392675c66555536b1826d50c86356715fc161e95a2cdbe553f7dfa235749a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "launch_desktop.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "33044dfe180cc8b541548a82e7e69d53a2e47f5fec2d33eb335dc2c6f10b959e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "memory/__init__.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "memory/sqlite_memory.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c620e7e1597463de052cf2da866f4580b64e8ee4f503ae6dbe8074d84b9b2487"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "memory/vector_index.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "93acc1ab64107d8a511a8a632483f90b6b012eeeef818ff888ca055a45923f43"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "model_lab/__init__.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2d92e0c033f9ade76fe70a5bd8e9d009c1137e71517b74d523f8d720f122d71c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "model_lab/acquisition.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bf4602e6f155f794d90c7cc2a88964b3ec0928513490c879cd88388f3d82f72f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "model_lab/datasets.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "68d0f0c3966d30e57f4b578a36584c8d86e9e115065eb3e48be733ea34d4d44f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "model_lab/evaluator.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "39c6587ac5cad6914359d6276e679bdfa836cf51e1da732fb60d657be8b8925d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "model_lab/exporter.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ff36023f4da48cf6c088b6a49ff74b485681e5d8a2cda6ff0da8045aee726790"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "model_lab/lab.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7c4871a886d0d5d5b28eb2719be54342ec065bb6f3f4f0065c16644eaf563413"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "model_lab/profiles.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e24fe3f419180810b15e70b4553bbab0d50e350b6931ecee06783187ace0f9aa"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "model_lab/scratch_training.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cb92deb976a5fba5a4c79ec7f7380dcd81fc0c0b08b0e29fbdc9543cbdf3b0f7"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "model_lab/trainer.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "61246d302336c9ba9a3888c66a891d580e05fd53015496ebd07a438d04ccca53"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "native/__init__.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cdc98a35777a07ac95e93e3185d2f461d6f0bd07c44098db753d777a857fc972"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "native/libveltn_core.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "974f099cfb04a92c60b31d0f8c5d576e97a93d1d5739fcb8f3b533532e5bbe93"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "native/veltn_core.c",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bf88905f7ed1b74e2014b9ef9c41f81b0bed39a09db111abbe9ac061416cd684"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "omniedge_nexus/.dockerignore",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d4d73ad89b88b93d4a34e766db3c2be5c9c4dd91a8689a06b5d035af2f823ebc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "omniedge_nexus.egg-info/PKG-INFO",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "42b69bebaf6a9c32a0344deb2bfdb2bcb33db3a945f505d3aa80e78da67c975d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "omniedge_nexus.egg-info/SOURCES.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bfc71c97663b4afbdc3cd75dc41a57839c48c4eedc62a32b7c0cad38c6ce56d1"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "omniedge_nexus.egg-info/dependency_links.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "omniedge_nexus.egg-info/entry_points.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f0f7c01070897d201f07942cade031010e3048dbd21121c2476714cda9db8688"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "omniedge_nexus.egg-info/requires.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7f319b925292fe2048f54960b1034aeedd4575b829e1dbe17f39a628d8f63d42"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "omniedge_nexus.egg-info/top_level.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8134574b0a8e9dcbc1ae03aad14af95d41b5fd5ea6a21d702a6f7713ae29d744"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "p2p/__init__.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8695ddeda74f0287ac3236a821c83b3e6700d85620a3af998b2878d100b98891"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "p2p/bootstrap.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f1076834d4ab1fbcf83dceeded6eaff4d3fb6a80e585d032c626719daafeef15"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "p2p/discovery_service.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "14803d51291e0dfdac5e1407462b44c21920fee426825505b51ec52ae5a4da20"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "p2p/identity.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "391d1d7a91a4579c428e414603bfa37ea1bc36357065fa54281cd933e5f299a8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "p2p/kademlia.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0371d1d78809dd4ab1ad6b41aa1ed69588eceadb412cc2d71b18e5efe2b53421"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "p2p/manifest_cli.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5022a9baa6e86f59e94b88a43f1950a0071231829bd48e716a6b64a96e28947a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "p2p/relay.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d8da00ead7753d827bb1b895848e2a97dbc6aaaca510655a1e17e3374f793f45"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "p2p/work_bridge.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "993251c484b2545bf83166397cd8c3e8bee73e466f3d151bbccb3c43ced60cc7"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "pyproject.toml",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ea2fddd1ebbbfd1d4eb642c10b279bab8f89464f5739200eebfad5673b5b863f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "requirements.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7d5bd84d7ab279149795dd4c5b9c3bb6d98d8571d78b109a958db6c38132008e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "sandbox/__init__.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "sandbox/executor.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d4a9bee53c9cbfca1b126f5e099d621c5a8a65fc9ccf20c5325707cfeaaf35fb"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "scripts/build_closed_source_release.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7ddd2d1b1c387e8fdc4a31a5d6ca56ce35b03f73667b80d7e6ff6fcbb1128e9c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "scripts/veltn_watchdog.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1a7c2a4e1a17ee655abb5df561b1d12e7f8f9cb6f0bc8b598acc552965068027"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "start_veltn.sh",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "108a2615cc7b43b40a0133e4a7a8cf9495d4e68883f764b96ce19b832f2d9aab"
+        }
+      ]
+    }
+  ],
+  "release_file_count": 412
+}

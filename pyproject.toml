@@ -1,0 +1,84 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "omniedge-nexus"
+dynamic = ["version"]
+description = "Veltn Core — Autonomous Hybrid Local-First AI Platform"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "sympy>=1.12",
+  "cryptography>=38.0",
+]
+
+[project.optional-dependencies]
+documents = [
+  "pypdf>=4.0",
+  "python-docx>=1.0",
+]
+spreadsheets = [
+  "openpyxl>=3.1",
+]
+math = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+]
+ocr = [
+  "pypdfium2>=4.0",
+  "pytesseract>=0.3.10",
+  "pillow>=10.0",
+]
+model-lab = [
+  "numpy>=1.26",
+]
+training = [
+  "numpy>=1.26",
+  "torch>=2.2",
+  "transformers>=4.40",
+  "peft>=0.10",
+  "bitsandbytes>=0.43",
+  "accelerate>=0.28",
+  "datasets>=2.18",
+    "sentencepiece>=0.2.0",
+    "gguf",
+]
+voice = [
+  "faster-whisper>=1.0",
+  "ctranslate2>=4.0",
+  "silero-vad>=5.1",
+  "webrtcvad>=2.0.10",
+  "edge-tts>=6.1.12",
+]
+all = [
+  "pypdf>=4.0",
+  "python-docx>=1.0",
+  "openpyxl>=3.1",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pypdfium2>=4.0",
+  "pytesseract>=0.3.10",
+  "pillow>=10.0",
+  "matplotlib>=3.8",
+  "edge-tts>=6.1.12",
+]
+
+[project.scripts]
+omniedge = "cli.main:main"
+omniedge-coordinator = "compute.runner:main_coordinator"
+omniedge-worker = "compute.runner:main_worker"
+omniedge-manifest = "p2p.manifest_cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["core*", "compute*", "p2p*", "workflows*", "engine*", "gateway*", "firewall*", "memory*", "sandbox*", "ui*", "cli*", "model_lab*", "native*"]
+exclude = ["tests*", "data*", "model_lab_artifacts*"]
+
+[tool.setuptools.package-data]
+ui = ["*.html", "*.ico"]
+core = ["default_policy.json"]
+native = ["*.c"]
+
+[tool.setuptools.dynamic]
+version = {attr = "core.version.VERSION"}

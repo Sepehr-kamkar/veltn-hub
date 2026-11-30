@@ -1,0 +1,26 @@
+{
+  "benchmark_version": "2.2.0",
+  "frozen_at": "2026-11-17T23:40:00-05:00",
+  "tasks": [
+    {"id": "m1_quad", "category": "math_basic", "prompt": "Solve x^2 - 5x + 6 = 0", "expected_contains": ["2", "3"], "expected_status": "completed"},
+    {"id": "m2_fa_var", "category": "math_basic", "prompt": "معادله y^2 - 1 = 0 را حل کن", "expected_contains": ["-1", "1"], "expected_status": "completed"},
+    {"id": "m3_real_empty", "category": "math_basic", "prompt": "Solve x^2 + 1 = 0 over the reals", "expected_contains": ["Empty set"], "expected_status": "completed"},
+    {"id": "m4_excluded_root", "category": "math_basic", "prompt": "Solve (x^2 - 1)/(x - 1) = 0", "expected_contains": ["-1"], "forbidden_contains": ["x = 1"], "expected_status": "completed"},
+    {"id": "m5_chain_square", "category": "math_advanced", "prompt": "Calculate the sum of the first 100 positive integers, multiply by 2, then square it", "expected_contains": ["102010000"], "expected_status": "completed"},
+    {"id": "m6_def_integral", "category": "math_advanced", "prompt": "Integrate x^2 from 0 to 2", "expected_contains": ["8/3"], "expected_status": "completed"},
+    {"id": "m7_inequality", "category": "math_advanced", "prompt": "Solve inequality x^2 - 4 < 0", "expected_contains": ["-2", "2"], "expected_status": "completed"},
+    {"id": "m8_system", "category": "math_advanced", "prompt": "Solve system x + y = 5, x - y = 1", "expected_contains": ["3", "2"], "expected_status": "completed"},
+    {"id": "m9_partial_clause", "category": "math_advanced", "prompt": "Solve x^2 - 9 = 0 and write a poem about it", "expected_contains": ["-3", "3"], "expected_status": "partially_completed"},
+    {"id": "c1_bugfix", "category": "coding", "objective": "Fix subtract(a, b) in calc.py to return a - b", "expected_status": "completed"},
+    {"id": "c2_feature_repair", "category": "coding", "objective": "Implement slugify(text) in text_utils.py with lowercase hyphenated output", "expected_status": "completed"},
+    {"id": "c3_no_model", "category": "coding", "objective": "Build a CLI parser in app.py", "expected_status": "model_unavailable"},
+    {"id": "t1_csv_analysis", "category": "tools_data", "expected_status": "completed"},
+    {"id": "t2_mcp_policy", "category": "tools_data", "expected_status": "completed"},
+    {"id": "t3_ws_isolation", "category": "tools_data", "expected_status": "completed"},
+    {"id": "t4_offline_nonmath", "category": "tools_data", "prompt": "Explain quantum entanglement", "expected_status": "model_unavailable"},
+    {"id": "s1_boundary_block", "category": "isolation_upgrade", "expected_status": "completed"},
+    {"id": "s2_worker_timeout", "category": "isolation_upgrade", "expected_status": "timed_out"},
+    {"id": "s3_skill_improve", "category": "isolation_upgrade", "expected_status": "completed"},
+    {"id": "s4_upgrade_rollback", "category": "isolation_upgrade", "expected_status": "completed"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Veltn Core",
+  "short_name": "Veltn",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "description": "Local-first multilingual AI runtime with Veltn Kernel (VK)"
+}

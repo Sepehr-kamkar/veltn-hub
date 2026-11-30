@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="320" rx="18" fill="url(#bg)" stroke="#1f2937" stroke-width="2"/>
+  <rect x="0" y="0" width="960" height="4" rx="2" fill="url(#accent)"/>
+
+  <text x="36" y="48" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="800">Veltn-Core v1.0.0</text>
+  <text x="36" y="72" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.5">Sovereign Local+Cloud AI Runtime · Drop-In OpenAI v1 Token-Saving Proxy · 39-Kernel Pure-C &amp; Inline ASM Engine</text>
+  <rect x="748" y="26" width="176" height="28" rx="14" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+  <text x="836" y="44" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">331+ TESTS · ZERO DEPS</text>
+
+  <!-- 4 Metric Cards -->
+  <g transform="translate(36, 98)">
+    <rect width="208" height="86" rx="12" fill="#0f172a" stroke="#1e293b"/>
+    <text x="16" y="26" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600">INLINE ASM AVX2 DOT (4096)</text>
+    <text x="16" y="58" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="26" font-weight="800">1.69 µs</text>
+    <text x="16" y="76" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">vfmadd231ps + prefetcht0</text>
+  </g>
+  <g transform="translate(262, 98)">
+    <rect width="208" height="86" rx="12" fill="#0f172a" stroke="#1e293b"/>
+    <text x="16" y="26" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600">2-STAGE POPCNT → F32 TOP-K</text>
+    <text x="16" y="58" fill="#34d399" font-family="ui-monospace, monospace" font-size="26" font-weight="800">0.08 ms</text>
+    <text x="16" y="76" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">32x less RAM · HNSW 63.7 µs</text>
+  </g>
+  <g transform="translate(488, 98)">
+    <rect width="208" height="86" rx="12" fill="#0f172a" stroke="#1e293b"/>
+    <text x="16" y="26" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600">PREFIX-SAFE TOKEN SAVINGS</text>
+    <text x="16" y="58" fill="#a78bfa" font-family="ui-monospace, monospace" font-size="26" font-weight="800">60–96%</text>
+    <text x="16" y="76" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">RTK C Stripper · LLMLingua C</text>
+  </g>
+  <g transform="translate(714, 98)">
+    <rect width="210" height="86" rx="12" fill="#0f172a" stroke="#1e293b"/>
+    <text x="16" y="26" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600">BITNET 1.58b · MoE TOP-2</text>
+    <text x="16" y="58" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="26" font-weight="800">30.1 µs</text>
+    <text x="16" y="76" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">16x RAM · Eval-Gated Forge</text>
+  </g>
+
+  <!-- Architecture Flow Strip -->
+  <g transform="translate(36, 208)">
+    <rect width="888" height="84" rx="12" fill="#0b1120" stroke="#1e293b"/>
+    <text x="18" y="26" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12" font-weight="700">UNIFIED PIPELINE (DROP-IN OPENAI /v1 PROXY + DESKTOP STUDIO)</text>
+    <rect x="18" y="38" width="160" height="32" rx="8" fill="#1e293b"/>
+    <text x="98" y="58" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600">Cursor / SDK / Veltn UI</text>
+    <text x="192" y="58" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="16" font-weight="700">→</text>
+    <rect x="212" y="38" width="196" height="32" rx="8" fill="#1e293b"/>
+    <text x="310" y="58" text-anchor="middle" fill="#a78bfa" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600">Prefix-Safe C/ASM Compress</text>
+    <text x="422" y="58" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="16" font-weight="700">→</text>
+    <rect x="442" y="38" width="176" height="32" rx="8" fill="#1e293b"/>
+    <text x="530" y="58" text-anchor="middle" fill="#34d399" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600">O(1) Cache + HNSW RAG</text>
+    <text x="632" y="58" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="16" font-weight="700">→</text>
+    <rect x="652" y="38" width="218" height="32" rx="8" fill="#1e293b"/>
+    <text x="761" y="58" text-anchor="middle" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600">Local GGUF (Draft) + Cloud Relay</text>
+  </g>
+</svg>

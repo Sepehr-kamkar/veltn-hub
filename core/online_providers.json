@@ -1,0 +1,42 @@
+{
+  "openrouter": {
+    "name": "OpenRouter (300+ Models · Free & Paid)",
+    "base_url": "https://openrouter.ai/api/v1/chat/completions",
+    "default_model": "openrouter/free"
+  },
+  "huggingface": {
+    "name": "Hugging Face Inference Router (Zero-Download Open Models)",
+    "base_url": "https://router.huggingface.co/v1/chat/completions",
+    "default_model": "Qwen/Qwen2.5-72B-Instruct"
+  },
+  "groq": {
+    "name": "Groq Cloud (Ultra-Fast Free Tier)",
+    "base_url": "https://api.groq.com/openai/v1/chat/completions",
+    "default_model": "llama-3.3-70b-versatile"
+  },
+  "gemini": {
+    "name": "Google Gemini OpenAI-Compatible API",
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "default_model": "gemini-2.5-flash"
+  },
+  "deepseek": {
+    "name": "DeepSeek API (V3 & R1)",
+    "base_url": "https://api.deepseek.com/v1/chat/completions",
+    "default_model": "deepseek-chat"
+  },
+  "openai": {
+    "name": "OpenAI API (GPT-4.1 / GPT-4o / o3-mini)",
+    "base_url": "https://api.openai.com/v1/chat/completions",
+    "default_model": "gpt-4o-mini"
+  },
+  "together": {
+    "name": "Together AI (Llama / Qwen / DeepSeek / Mixtral)",
+    "base_url": "https://api.together.xyz/v1/chat/completions",
+    "default_model": "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+  },
+  "custom": {
+    "name": "Custom Online OpenAI-Compatible Endpoint",
+    "base_url": "",
+    "default_model": ""
+  }
+}

@@ -1,0 +1,69 @@
+name: Veltn-Core Real-GGUF Benchmark (VK vs llama.cpp)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1"  # Weekly Monday 04:00 UTC
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  real-gguf-bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies & llama-cpp-python
+        run: |
+          python -m pip install --upgrade pip numpy sympy cryptography
+          python -m pip install --prefer-binary llama-cpp-python
+
+      - name: Build Veltn Kernel (VK) native library on demand
+        run: |
+          python -c "from core.veltn_vk_engine import ensure_vk_native_library; info = ensure_vk_native_library(auto_build=True, allow_download=False, force_rebuild=True); print(info); assert info['ok'], info"
+
+      - name: Run independent llama.cpp oracle, tokenizer parity, product E2E & speed tests
+        run: |
+          python -m unittest tests/test_v1_8_vk_oracle_and_tokenizer_parity.py tests/test_v1_8_vk_product_e2e.py tests/test_v1_8_vk_speed_and_kv_speculative.py tests/test_v1_9_vk_simd_flash_and_batching.py -v
+
+      - name: Download real GGUF models (Q8_0 & Q4_K_M) & run strict VK vs llama.cpp benchmark
+        env:
+          VELTN_DATA_DIR: ${{ runner.temp }}/veltn_bench_data
+        run: |
+          python scripts/vk_real_model_bench.py --download --strict-online
+          python benchmarks/perf_suite.py
+
+      - name: Upload VK_PARITY_REPORT.md & PERF_REPORT.md artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-bench-reports-${{ matrix.os }}
+          path: |
+            docs/VK_PARITY_REPORT.md
+            docs/vk_real_parity_latest.json
+            docs/PERF_REPORT.md
+            docs/perf_latest.json
+
+      - name: Open PR with updated Linux real-model benchmark reports
+        if: matrix.os == 'ubuntu-latest' && github.ref == 'refs/heads/main'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "bench: update real-GGUF VK_PARITY_REPORT.md and PERF_REPORT.md"
+          title: "Automated Real-GGUF Benchmark Update (VK vs llama.cpp)"
+          body: "Automated weekly/manual real-GGUF benchmark run comparing Veltn Kernel (VK) against llama.cpp on identical Q8_0 and Q4_K_M models."
+          branch: automated/real-bench-reports
+          add-paths: |
+            docs/VK_PARITY_REPORT.md
+            docs/PERF_REPORT.md

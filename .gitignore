@@ -1,0 +1,26 @@
+# Local runtime data, databases, secrets & caches
+.veltn_data/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.log
+.env
+
+# Compiled native binaries & Python build artifacts
+native/*.so
+native/*.dll
+native/*.dylib
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+
+# Large model weights
+*.gguf
+*.bin
+*.safetensors
+*.veltnm

@@ -1,0 +1,20 @@
+[Unit]
+Description=OmniEdge-Nexus P2P Bootstrap & Blind Relay Node
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=omniedge
+Group=omniedge
+WorkingDirectory=/opt/omniedge-nexus
+ExecStart=/usr/bin/python3 /opt/omniedge-nexus/deploy_kits/vps_bundle/omniedge_relay_node.py --mode both --host 0.0.0.0 --dht-port 41001 --relay-port 41002 --network-id omniedge-prod-v1 --data-dir /var/lib/omniedge-relay
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/omniedge-relay
+
+[Install]
+WantedBy=multi-user.target
