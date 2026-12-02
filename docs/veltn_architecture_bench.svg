@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 368" width="960" height="368">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="45%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="cardGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#111c33"/>
+      <stop offset="100%" stop-color="#0b1222"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="368" rx="18" fill="url(#bg)" stroke="#1e293b" stroke-width="2"/>
+  <rect x="0" y="0" width="960" height="4" rx="2" fill="url(#accent)"/>
+
+  <text x="36" y="48" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="27" font-weight="800">Veltn-Core v1.1.3</text>
+  <text x="36" y="72" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13">Sovereign Local+Cloud AI Runtime · OpenAI /v1 Token-Saving Proxy · Veltn Kernel (VK) + 39-Routine C/ASM Engine</text>
+
+  <rect x="684" y="25" width="240" height="28" rx="14" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+  <text x="804" y="43" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">v1.1.3 · 4-OS CI · ZERO DEPS</text>
+
+  <!-- 4 Metric Cards -->
+  <g transform="translate(36, 96)">
+    <rect width="208" height="90" rx="12" fill="url(#cardGlow)" stroke="#1e293b"/>
+    <text x="16" y="25" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="700">Q4_K SIMD MATVEC</text>
+    <text x="16" y="57" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="26" font-weight="800">10.67×</text>
+    <text x="16" y="77" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">1.10 → 0.10 ms · Q6_K 8.52×</text>
+  </g>
+  <g transform="translate(262, 96)">
+    <rect width="208" height="90" rx="12" fill="url(#cardGlow)" stroke="#1e293b"/>
+    <text x="16" y="25" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="700">12L FULL-C DECODE</text>
+    <text x="16" y="57" fill="#34d399" font-family="ui-monospace, monospace" font-size="26" font-weight="800">0.87 ms</text>
+    <text x="16" y="77" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">7.21× faster · FlashAttention</text>
+  </g>
+  <g transform="translate(488, 96)">
+    <rect width="208" height="90" rx="12" fill="url(#cardGlow)" stroke="#1e293b"/>
+    <text x="16" y="25" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="700">PREFIX-SAFE SAVINGS</text>
+    <text x="16" y="57" fill="#a78bfa" font-family="ui-monospace, monospace" font-size="26" font-weight="800">96.5%</text>
+    <text x="16" y="77" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">RTK 366 MB/s · LLMLingua 47.5 µs</text>
+  </g>
+  <g transform="translate(714, 96)">
+    <rect width="210" height="90" rx="12" fill="url(#cardGlow)" stroke="#1e293b"/>
+    <text x="16" y="25" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="700">RADIX CACHE · HNSW</text>
+    <text x="16" y="57" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="26" font-weight="800">4.9×</text>
+    <text x="16" y="77" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">POPCNT 0.086 ms · HNSW 62.7 µs</text>
+  </g>
+
+  <!-- Architecture Flow Strip -->
+  <g transform="translate(36, 206)">
+    <rect width="888" height="86" rx="12" fill="#0b1120" stroke="#1e293b"/>
+    <text x="18" y="25" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">UNIFIED PIPELINE (OPENAI /v1 PROXY + DESKTOP STUDIO + CONTINUOUS BATCHING)</text>
+    <rect x="18" y="38" width="160" height="34" rx="8" fill="#1e293b"/>
+    <text x="98" y="59" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600">Cursor / SDK / Studio</text>
+    <text x="192" y="59" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="16" font-weight="700">→</text>
+    <rect x="212" y="38" width="196" height="34" rx="8" fill="#1e293b"/>
+    <text x="310" y="59" text-anchor="middle" fill="#a78bfa" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600">Prefix-Safe C/ASM Compress</text>
+    <text x="422" y="59" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="16" font-weight="700">→</text>
+    <rect x="442" y="38" width="176" height="34" rx="8" fill="#1e293b"/>
+    <text x="530" y="59" text-anchor="middle" fill="#34d399" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600">Paged CoW KV + HNSW</text>
+    <text x="632" y="59" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="16" font-weight="700">→</text>
+    <rect x="652" y="38" width="218" height="34" rx="8" fill="#1e293b"/>
+    <text x="761" y="59" text-anchor="middle" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600">Veltn Kernel (VK) + Cloud</text>
+  </g>
+
+  <!-- Feature Footer Pills -->
+  <g transform="translate(36, 310)">
+    <rect x="0" y="0" width="166" height="28" rx="8" fill="#0f172a" stroke="#1e293b"/>
+    <text x="83" y="18" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10.5">AVX-512 / AVX2 + MT</text>
+    <rect x="178" y="0" width="178" height="28" rx="8" fill="#0f172a" stroke="#1e293b"/>
+    <text x="267" y="18" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10.5">8-Slot Continuous Batch</text>
+    <rect x="368" y="0" width="178" height="28" rx="8" fill="#0f172a" stroke="#1e293b"/>
+    <text x="457" y="18" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10.5">Q8 KV (3x+ RAM Save)</text>
+    <rect x="558" y="0" width="172" height="28" rx="8" fill="#0f172a" stroke="#1e293b"/>
+    <text x="644" y="18" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10.5">100+ Languages · BPE</text>
+    <rect x="742" y="0" width="146" height="28" rx="8" fill="#0f172a" stroke="#1e293b"/>
+    <text x="815" y="18" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10.5">CUDA / Metal Ready</text>
+  </g>
+</svg>

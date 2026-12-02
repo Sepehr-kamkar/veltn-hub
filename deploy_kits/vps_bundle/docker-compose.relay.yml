@@ -1,0 +1,23 @@
+services:
+  omniedge-relay:
+    image: python:3.11-slim
+    container_name: omniedge-relay-node
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - ../../:/app:ro
+      - omniedge_relay_data:/var/lib/omniedge-relay
+    command: >
+      python3 -m deploy_kits.vps_bundle.omniedge_relay_node
+      --mode both
+      --host 0.0.0.0
+      --dht-port 41001
+      --relay-port 41002
+      --network-id omniedge-prod-v1
+      --data-dir /var/lib/omniedge-relay
+    ports:
+      - "41001:41001"
+      - "41002:41002"
+
+volumes:
+  omniedge_relay_data:

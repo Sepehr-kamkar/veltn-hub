@@ -1,0 +1,73 @@
+{
+  "version": "1.1.3",
+  "generated_at": "2026-12-02 06:48:52 UTC",
+  "host": "Linux-6.12.105+-x86_64-with-glibc2.36 (x86_64)",
+  "commit": "src-sha256:75ea1af5d7f9",
+  "llamacpp_runtime": {
+    "llama_server_bin": null,
+    "llama_cpp_python": false,
+    "available": false
+  },
+  "real_model_parity": [
+    {
+      "model": "Qwen2.5-0.5B-Instruct",
+      "quant": "Q8_0",
+      "status": "could not run: offline / no real GGUF & llama.cpp not installed on host",
+      "max_abs_logit_diff": "not measured",
+      "top1_agreement": "not measured",
+      "top5_agreement": "not measured",
+      "perplexity_vk": "not measured",
+      "perplexity_llamacpp": "not measured",
+      "ttft_ms_vk": "not measured",
+      "decode_tok_s_vk": "not measured",
+      "decode_tok_s_llamacpp": "not measured",
+      "vk_verified": false
+    },
+    {
+      "model": "Qwen2.5-0.5B-Instruct",
+      "quant": "Q4_K_M",
+      "status": "could not run: offline / no real GGUF & llama.cpp not installed on host",
+      "max_abs_logit_diff": "not measured",
+      "top1_agreement": "not measured",
+      "top5_agreement": "not measured",
+      "perplexity_vk": "not measured",
+      "perplexity_llamacpp": "not measured",
+      "ttft_ms_vk": "not measured",
+      "decode_tok_s_vk": "not measured",
+      "decode_tok_s_llamacpp": "not measured",
+      "vk_verified": false
+    },
+    {
+      "model": "Llama-3.2-1B-Instruct",
+      "quant": "Q4_K_M",
+      "status": "could not run: offline / no real GGUF & llama.cpp not installed on host",
+      "max_abs_logit_diff": "not measured",
+      "top1_agreement": "not measured",
+      "top5_agreement": "not measured",
+      "perplexity_vk": "not measured",
+      "perplexity_llamacpp": "not measured",
+      "ttft_ms_vk": "not measured",
+      "decode_tok_s_vk": "not measured",
+      "decode_tok_s_llamacpp": "not measured",
+      "vk_verified": false
+    }
+  ],
+  "multilingual_tokenizer_check": {
+    "languages_tested": 12,
+    "bpe_roundtrip_passed": 12,
+    "unigram_roundtrip_passed": 12,
+    "byte_fallback_lossless": true
+  },
+  "vk_feature_benchmarks": {
+    "radix_prefix_cold_ms": 1.881,
+    "radix_prefix_warm_ms": 3.074,
+    "radix_prefix_speedup": 0.61,
+    "radix_prefix_hit_tokens": 48,
+    "speculative_decode_ms": 0.365,
+    "grammar_constrained_ms": 0.317,
+    "grammar_constrained_100pct_valid": true,
+    "cancel_1token_latency_ms": 0.023,
+    "cancel_respected": true,
+    "c_full_layer_128d_ms": 0.0259
+  }
+}

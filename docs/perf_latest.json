@@ -1,0 +1,88 @@
+{
+  "version": "1.1.2",
+  "timestamp_utc": "2026-11-30T18:16:54Z",
+  "hardware": {
+    "os": "Linux-6.12.105+-x86_64-with-glibc2.36",
+    "arch": "x86_64",
+    "python": "3.11.2",
+    "cpu_model": "Intel(R) Xeon(R) 6985P-C",
+    "cpu_cores": 2,
+    "ram_total_mb": 7947,
+    "gpu": "none detected"
+  },
+  "cold_start_ms": 298.28,
+  "peak_ram_mb": 61.82,
+  "backends": {
+    "veltn_llamacpp": {
+      "status": "not installed",
+      "ttft_ms": "not measured",
+      "prefill_tok_s": "not measured",
+      "decode_tok_s": "not measured"
+    },
+    "veltn_vk": {
+      "status": "measured (synthetic micro-model; no GGUF on host)",
+      "ttft_ms": 3.059,
+      "prefill_tok_s": 3923.2,
+      "decode_tok_s": 2111.8,
+      "vk_verified_arch": "llama_micro_q8_0"
+    },
+    "raw_llama_server": {
+      "status": "not installed",
+      "ttft_ms": "not measured",
+      "prefill_tok_s": "not measured",
+      "decode_tok_s": "not measured"
+    },
+    "ollama": {
+      "status": "not installed",
+      "ttft_ms": "not measured",
+      "prefill_tok_s": "not measured",
+      "decode_tok_s": "not measured"
+    },
+    "lm_studio": {
+      "status": "not installed",
+      "ttft_ms": "not measured",
+      "prefill_tok_s": "not measured",
+      "decode_tok_s": "not measured"
+    }
+  },
+  "concurrency": {
+    "c1": {
+      "requests": 3,
+      "p50_ms": 0.9,
+      "p95_ms": 21.7,
+      "max_ms": 21.7,
+      "req_per_sec": 126.0
+    },
+    "c4": {
+      "requests": 12,
+      "p50_ms": 3.11,
+      "p95_ms": 4.42,
+      "max_ms": 4.42,
+      "req_per_sec": 1084.8
+    },
+    "c8": {
+      "requests": 24,
+      "p50_ms": 4.74,
+      "p95_ms": 5.84,
+      "max_ms": 6.09,
+      "req_per_sec": 1392.4
+    }
+  },
+  "kernel_vs_numpy": {
+    "native_loaded": true,
+    "abi_version": 1000,
+    "simd_features": [
+      "AVX-512",
+      "AVX2",
+      "FMA",
+      "OpenMP",
+      "POPCNT"
+    ],
+    "matvec_512x512_numpy_ms": 0.0167,
+    "matvec_512x512_vk_q8_ms": 0.0123,
+    "vec_search_2048x128_numpy_ms": 0.0248,
+    "vec_search_2048x128_vk_ms": 0.0192,
+    "rtk_compress_1000lines_ms": 2.78,
+    "rtk_savings_pct": 0.0
+  }
+}

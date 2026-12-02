@@ -1,0 +1,18 @@
+# Profile B: Caddy HTTPS Reverse Proxy for OmniEdge Relay & Static Bootstrap Mirror
+relay.example.com {
+    encode gzip
+
+    handle /.well-known/omniedge/bootstrap.json {
+        root * /var/www/omniedge
+        file_server
+        header Cache-Control "public, max-age=300"
+        header Content-Type "application/json"
+    }
+
+    handle /omniedge/relay/* {
+        reverse_proxy 127.0.0.1:41002 {
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+}

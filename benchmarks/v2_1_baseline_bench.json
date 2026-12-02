@@ -1,0 +1,172 @@
+{
+  "label": "v2.1_baseline",
+  "total_tasks": 20,
+  "passed_tasks": 9,
+  "pass_rate_pct": 45.0,
+  "elapsed_seconds": 1.104,
+  "verified_completions_per_hour": 29354.3,
+  "p50_latency_ms": 0.94,
+  "p95_latency_ms": 1004.86,
+  "results": [
+    {
+      "id": "m1_quad",
+      "category": "math_basic",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 37.99,
+      "detail": "Equation (complex domain): x**2 - 5*x + 6 = 0\nSolutions: x = 2, x = 3\nVerification: Substituted 2 root(s) for x (complex"
+    },
+    {
+      "id": "m2_fa_var",
+      "category": "math_basic",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 7.78,
+      "detail": "Equation (complex domain): y**2 - 1 = 0\nSolutions: y = -1, y = 1\nVerification: Substituted 2 root(s) for y (complex); ex"
+    },
+    {
+      "id": "m3_real_empty",
+      "category": "math_basic",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 2.53,
+      "detail": "Equation (real domain): x**2 + 1 = 0\nSolutions: Empty set (∅)\nVerification: Verified no solutions exist in real domain."
+    },
+    {
+      "id": "m4_excluded_root",
+      "category": "math_basic",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 14.23,
+      "detail": "Equation (complex domain): (x**2 - 1)/(x - 1) = 0\nSolutions: x = -1\nVerification: Substituted 1 root(s) for x (complex);"
+    },
+    {
+      "id": "m5_chain_square",
+      "category": "math_advanced",
+      "passed": false,
+      "status": "completed",
+      "elapsed_ms": 2.56,
+      "detail": "Sum of the first 100 positive integers = 5050\nVerification: Verified final result 5050 across 1 step(s)."
+    },
+    {
+      "id": "m6_def_integral",
+      "category": "math_advanced",
+      "passed": false,
+      "status": "model_unavailable",
+      "elapsed_ms": 0.94,
+      "detail": ""
+    },
+    {
+      "id": "m7_inequality",
+      "category": "math_advanced",
+      "passed": false,
+      "status": "model_unavailable",
+      "elapsed_ms": 0.79,
+      "detail": ""
+    },
+    {
+      "id": "m8_system",
+      "category": "math_advanced",
+      "passed": false,
+      "status": "model_unavailable",
+      "elapsed_ms": 0.64,
+      "detail": ""
+    },
+    {
+      "id": "m9_partial_clause",
+      "category": "math_advanced",
+      "passed": false,
+      "status": "model_unavailable",
+      "elapsed_ms": 0.75,
+      "detail": ""
+    },
+    {
+      "id": "c1_bugfix",
+      "category": "coding",
+      "passed": false,
+      "status": "unsupported",
+      "elapsed_ms": 0.18,
+      "detail": "run_model_driven_task not available"
+    },
+    {
+      "id": "c2_feature_repair",
+      "category": "coding",
+      "passed": false,
+      "status": "unsupported",
+      "elapsed_ms": 0.06,
+      "detail": "run_model_driven_task not available"
+    },
+    {
+      "id": "c3_no_model",
+      "category": "coding",
+      "passed": true,
+      "status": "model_unavailable",
+      "elapsed_ms": 0.97,
+      "detail": "MODEL_UNAVAILABLE"
+    },
+    {
+      "id": "t1_csv_analysis",
+      "category": "tools_data",
+      "passed": false,
+      "status": "unsupported",
+      "elapsed_ms": 0.0,
+      "detail": "analyze_csv not implemented"
+    },
+    {
+      "id": "t2_mcp_policy",
+      "category": "tools_data",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 0.11,
+      "detail": "{'echo': 'ok'}"
+    },
+    {
+      "id": "t3_ws_isolation",
+      "category": "tools_data",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 0.31,
+      "detail": "cross_ws_hits=0"
+    },
+    {
+      "id": "t4_offline_nonmath",
+      "category": "tools_data",
+      "passed": true,
+      "status": "model_unavailable",
+      "elapsed_ms": 0.58,
+      "detail": "MODEL_UNAVAILABLE"
+    },
+    {
+      "id": "s1_boundary_block",
+      "category": "isolation_upgrade",
+      "passed": false,
+      "status": "failed",
+      "elapsed_ms": 22.87,
+      "detail": "None"
+    },
+    {
+      "id": "s2_worker_timeout",
+      "category": "isolation_upgrade",
+      "passed": false,
+      "status": "failed",
+      "elapsed_ms": 1004.86,
+      "detail": ""
+    },
+    {
+      "id": "s3_skill_improve",
+      "category": "isolation_upgrade",
+      "passed": false,
+      "status": "unsupported",
+      "elapsed_ms": 0.02,
+      "detail": "run_bounded_improvement not implemented"
+    },
+    {
+      "id": "s4_upgrade_rollback",
+      "category": "isolation_upgrade",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 1.29,
+      "detail": "recovered=['skills/mod.py']"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+services:
+  veltn:
+    build: .
+    container_name: veltn-core
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - ./data:/app/data
+      - veltn_cache:/home/omniedge/.cache
+      - veltn_local:/home/omniedge/.local
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 2048M
+    environment:
+      - HOME=/home/omniedge
+      - VELTN_ALLOW_REMOTE_BIND=1
+      - VELTN_DATA_DIR=/app/data
+      - PYTHONUTF8=1
+    restart: unless-stopped
+
+volumes:
+  veltn_cache:
+  veltn_local:

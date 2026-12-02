@@ -1,0 +1,66 @@
+#version 450
+#extension GL_KHR_shader_subgroup_arithmetic : enable
+
+/* Veltn-Core v1.1.3 — Vulkan Compute GQA Paged FlashAttention-2
+ * Bounded shared-memory footprint (<= 2KB) to stay well within strict Vulkan driver
+ * maxComputeSharedMemorySize limits across AMD RADV, Intel Arc, and NVIDIA.
+ */
+layout(local_size_x = 128, local_size_y = 1, local_size_z = 1) in;
+
+layout(std430, binding = 0) readonly buffer QBuf { float q[]; } q_buf;
+layout(std430, binding = 1) readonly buffer KBuf { float k_pool[]; } k_buf;
+layout(std430, binding = 2) readonly buffer VBuf { float v_pool[]; } v_buf;
+layout(std430, binding = 3) readonly buffer PageTable { int block_table[]; } pt_buf;
+layout(std430, binding = 4) writeonly buffer OutBuf { float out_y[]; } out_buf;
+
+layout(push_constant) uniform PushConsts {
+    int n_head;
+    int n_kv_head;
+    int head_dim;
+    int seq_len;
+    int page_size;
+} pc;
+
+shared float s_partial[256];
+
+void main() {
+    int h = int(gl_WorkGroupID.x);
+    int d = int(gl_LocalInvocationID.x);
+    if (h >= pc.n_head || d >= pc.head_dim) return;
+
+    int group_size = max(1, pc.n_head / pc.n_kv_head);
+    int kvh = min(pc.n_kv_head - 1, h / group_size);
+    float qd = q_buf.q[h * pc.head_dim + d];
+    float inv_sqrt_hd = inversesqrt(float(pc.head_dim));
+
+    float m_run = -1e30;
+    float l_run = 0.0;
+    float acc_d = 0.0;
+
+    for (int t = 0; t < pc.seq_len; ++t) {
+        int page_id = pt_buf.block_table[t / pc.page_size];
+        int page_off = t % pc.page_size;
+        int kv_base = ((page_id * pc.page_size + page_off) * pc.n_kv_head + kvh) * pc.head_dim;
+        float kd = k_buf.k_pool[kv_base + d];
+        float vd = v_buf.v_pool[kv_base + d];
+
+        s_partial[d] = qd * kd;
+        barrier();
+        float dot = 0.0;
+        for (int i = 0; i < pc.head_dim; ++i) dot += s_partial[i];
+        float sc = dot * inv_sqrt_hd;
+
+        if (sc > m_run) {
+            float alpha = exp(m_run - sc);
+            l_run = l_run * alpha + 1.0;
+            acc_d = acc_d * alpha + vd;
+            m_run = sc;
+        } else {
+            float p = exp(sc - m_run);
+            l_run += p;
+            acc_d += p * vd;
+        }
+        barrier();
+    }
+    out_buf.out_y[h * pc.head_dim + d] = acc_d / (l_run + 1e-12);
+}

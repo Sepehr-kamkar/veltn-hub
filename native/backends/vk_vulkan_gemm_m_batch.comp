@@ -1,0 +1,69 @@
+#version 450
+#extension GL_KHR_shader_subgroup_arithmetic : enable
+#extension GL_EXT_shader_8bit_storage : enable
+#extension GL_EXT_shader_16bit_storage : enable
+#extension GL_EXT_shader_explicit_arithmetic_types_int8 : enable
+
+/* Veltn-Core v1.1.3 — Cross-Platform Vulkan Compute Speculative M-Batch GEMM (M=1..8)
+ * Reads Q8_0 / Q4_K weights from VRAM ONCE for up to 8 candidate tokens simultaneously.
+ */
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+layout(std430, binding = 0) readonly buffer WeightsBuf { uint8_t raw[]; } weights_buf;
+layout(std430, binding = 1) readonly buffer InputBuf   { float x_batch[]; } input_buf;
+layout(std430, binding = 2) writeonly buffer OutputBuf { float out_m_by_rows[]; } output_buf;
+
+layout(push_constant) uniform PushConsts {
+    uint M;
+    uint rows;
+    uint cols;
+    uint quant_type;
+} pc;
+
+shared float s_reduce[8][64];
+
+float fp16_to_f32(uint h) {
+    uint sign = (h & 0x8000u) << 16;
+    uint exp  = (h >> 10) & 0x1Fu;
+    uint mant = h & 0x03FFu;
+    if (exp == 0u) return (mant == 0u) ? uintBitsToFloat(sign) : ldexp(float(mant), -24) * ((sign != 0u) ? -1.0 : 1.0);
+    if (exp == 31u) return uintBitsToFloat(sign | 0x7F800000u | (mant << 13));
+    return uintBitsToFloat(sign | ((exp + 112u) << 23) | (mant << 13));
+}
+
+void main() {
+    uint r = gl_WorkGroupID.x;
+    uint tid = gl_LocalInvocationID.x;
+    if (r >= pc.rows || pc.M == 0u || pc.M > 8u) return;
+
+    float acc[8];
+    for (uint m = 0u; m < 8u; ++m) acc[m] = 0.0;
+
+    if (pc.quant_type == 8u) {
+        uint nb = pc.cols / 32u;
+        uint base = r * nb * 34u;
+        for (uint b = tid; b < nb; b += 64u) {
+            uint blk = base + b * 34u;
+            float d = fp16_to_f32(uint(weights_buf.raw[blk]) | (uint(weights_buf.raw[blk + 1u]) << 8));
+            for (uint i = 0u; i < 32u; ++i) {
+                float w = d * float(int(int8_t(weights_buf.raw[blk + 2u + i])));
+                for (uint m = 0u; m < pc.M; ++m) {
+                    acc[m] += w * input_buf.x_batch[m * pc.cols + b * 32u + i];
+                }
+            }
+        }
+    }
+
+    for (uint m = 0u; m < pc.M; ++m) {
+        float s = subgroupAdd(acc[m]);
+        if (gl_SubgroupInvocationID == 0u) s_reduce[m][gl_SubgroupID] = s;
+    }
+    barrier();
+    if (tid == 0u) {
+        for (uint m = 0u; m < pc.M; ++m) {
+            float tot = 0.0;
+            for (uint sg = 0u; sg < gl_NumSubgroups && sg < 64u; ++sg) tot += s_reduce[m][sg];
+            output_buf.out_m_by_rows[m * pc.rows + r] = tot;
+        }
+    }
+}

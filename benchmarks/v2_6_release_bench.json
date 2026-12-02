@@ -1,0 +1,172 @@
+{
+  "label": "v2.6_release",
+  "total_tasks": 20,
+  "passed_tasks": 20,
+  "pass_rate_pct": 100.0,
+  "elapsed_seconds": 1.347,
+  "verified_completions_per_hour": 53464.4,
+  "p50_latency_ms": 6.44,
+  "p95_latency_ms": 1003.69,
+  "results": [
+    {
+      "id": "m1_quad",
+      "category": "math_basic",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 34.97,
+      "detail": "Equation (complex domain): x**2 - 5*x + 6 = 0\nSolutions: x = 2, x = 3\nVerification: Substituted 2 root(s) for x (complex"
+    },
+    {
+      "id": "m2_fa_var",
+      "category": "math_basic",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 6.91,
+      "detail": "Equation (complex domain): y**2 - 1 = 0\nSolutions: y = -1, y = 1\nVerification: Substituted 2 root(s) for y (complex); ex"
+    },
+    {
+      "id": "m3_real_empty",
+      "category": "math_basic",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 2.41,
+      "detail": "Equation (real domain): x**2 + 1 = 0\nSolutions: Empty set (∅)\nVerification: Verified no solutions exist in real domain."
+    },
+    {
+      "id": "m4_excluded_root",
+      "category": "math_basic",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 13.88,
+      "detail": "Equation (complex domain): (x**2 - 1)/(x - 1) = 0\nSolutions: x = -1\nVerification: Substituted 1 root(s) for x (complex);"
+    },
+    {
+      "id": "m5_chain_square",
+      "category": "math_advanced",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 1.55,
+      "detail": "Sum of the first 100 positive integers (* 2 -> ^2) = 102010000\nVerification: Verified closed-form n*(n+1)/2=5050 with 2 "
+    },
+    {
+      "id": "m6_def_integral",
+      "category": "math_advanced",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 21.11,
+      "detail": "∫_(0)^(2) (x**2) dx = 8/3\nVerification: Verified antiderivative derivative==expr and numerical quadrature residual=0.00e"
+    },
+    {
+      "id": "m7_inequality",
+      "category": "math_advanced",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 74.98,
+      "detail": "Inequality (real domain): x**2 - 4 < 0\nSolution set: Interval.open(-2, 2)\nVerification: Verified real interval solution "
+    },
+    {
+      "id": "m8_system",
+      "category": "math_advanced",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 6.44,
+      "detail": "System solutions: x = 3, y = 2\nVerification: Substituted into 2 equation(s); all residuals 0."
+    },
+    {
+      "id": "m9_partial_clause",
+      "category": "math_advanced",
+      "passed": true,
+      "status": "partially_completed",
+      "elapsed_ms": 5.98,
+      "detail": "Equation (complex domain): x**2 - 9 = 0\nSolutions: x = -3, x = 3\nVerification: Substituted 2 root(s) for x (complex); ex"
+    },
+    {
+      "id": "c1_bugfix",
+      "category": "coding",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 41.67,
+      "detail": "Independent test suite exited with code 0."
+    },
+    {
+      "id": "c2_feature_repair",
+      "category": "coding",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 73.54,
+      "detail": "Independent test suite exited with code 0."
+    },
+    {
+      "id": "c3_no_model",
+      "category": "coding",
+      "passed": true,
+      "status": "model_unavailable",
+      "elapsed_ms": 2.17,
+      "detail": "MODEL_UNAVAILABLE"
+    },
+    {
+      "id": "t1_csv_analysis",
+      "category": "tools_data",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 0.51,
+      "detail": "{'books': {'count': 2.0, 'sum': 25.0, 'avg': 12.5}, 'games': {'count': 1.0, 'sum': 25.0, 'avg': 25.0}}"
+    },
+    {
+      "id": "t2_mcp_policy",
+      "category": "tools_data",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 0.12,
+      "detail": "{'echo': 'ok'}"
+    },
+    {
+      "id": "t3_ws_isolation",
+      "category": "tools_data",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 0.34,
+      "detail": "cross_ws_hits=0"
+    },
+    {
+      "id": "t4_offline_nonmath",
+      "category": "tools_data",
+      "passed": true,
+      "status": "model_unavailable",
+      "elapsed_ms": 0.64,
+      "detail": "MODEL_UNAVAILABLE"
+    },
+    {
+      "id": "s1_boundary_block",
+      "category": "isolation_upgrade",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 0.11,
+      "detail": "Worker network boundary blocked module 'socket'."
+    },
+    {
+      "id": "s2_worker_timeout",
+      "category": "isolation_upgrade",
+      "passed": true,
+      "status": "timed_out",
+      "elapsed_ms": 1003.69,
+      "detail": "Execution exceeded CPU limit (1s)"
+    },
+    {
+      "id": "s3_skill_improve",
+      "category": "isolation_upgrade",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 46.59,
+      "detail": "Candidate passed isolated tests and post-activation health check."
+    },
+    {
+      "id": "s4_upgrade_rollback",
+      "category": "isolation_upgrade",
+      "passed": true,
+      "status": "completed",
+      "elapsed_ms": 0.64,
+      "detail": "recovered=['skills/mod.py']"
+    }
+  ]
+}

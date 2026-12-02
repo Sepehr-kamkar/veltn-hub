@@ -1,0 +1,6 @@
+# Optional Voice Engine dependencies for Veltn-Core (auto-installed on first voice use)
+faster-whisper>=1.0.1
+silero-vad>=5.1.0
+edge-tts>=6.1.0
+webrtcvad>=2.0.10
+ctranslate2>=4.0.0

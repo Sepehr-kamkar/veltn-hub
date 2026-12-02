@@ -1,0 +1,170 @@
+name: Veltn-Core CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  release:
+    types: [published]
+
+jobs:
+  test-and-vk-wheels:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            arch: x64
+            wheel_plat: linux_x86_64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+            wheel_plat: linux_aarch64
+          - os: windows-latest
+            arch: x64
+            wheel_plat: win_amd64
+          - os: macos-latest
+            arch: arm64
+            wheel_plat: macosx_14_0_arm64
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build and test dependencies
+        run: |
+          python -m pip install --upgrade pip wheel build
+          python -m pip install --prefer-binary -r requirements.txt matplotlib
+
+      - name: Check version drift
+        run: python scripts/check_version_drift.py
+
+      - name: Build VK native library on demand and verify
+        run: |
+          python -c "from core.veltn_vk_engine import ensure_vk_native_library; info = ensure_vk_native_library(auto_build=True, allow_download=False, force_rebuild=True); print(info); assert info['ok'], info"
+
+      - name: Run reproducible C/ASM & SoA-4 benchmarks
+        run: |
+          python benchmarks/run_all.py
+          python benchmarks/bench_veltn_vs_ggml.py
+
+      - name: Build platform wheel bundling native VK binary
+        run: |
+          python -m build --wheel --outdir dist/
+        continue-on-error: true
+
+      - name: Upload VK wheel artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: veltn-core-vk-${{ matrix.os }}-${{ matrix.arch }}
+          path: |
+            dist/*.whl
+            native/libveltn_vk*
+            native/veltn_vk*
+          if-no-files-found: ignore
+
+  vk-sanitizer-and-evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and run ASan/UBSan GGUF parser fuzz harness
+        run: |
+          gcc -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer native/fuzz_gguf_tokenizer.c -lm -o ./fuzz_gguf_vk
+          ./fuzz_gguf_vk
+      - name: Run Multilingual Eval & Agent/RAG Eval
+        run: |
+          python3 -m pip install --upgrade pip numpy sympy cryptography
+          python3 benchmarks/multilingual/run_eval.py
+          python3 benchmarks/agent_rag_eval.py
+
+  release-hygiene-and-docs-freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build allowlisted release ZIP and scan for runtime state, private keys, tokens & password hashes
+        run: |
+          python3 scripts/package_release_zip.py --out /tmp/veltn-ci-release.zip
+          python3 scripts/package_release_zip.py --scan-only /tmp/veltn-ci-release.zip
+      - name: Verify performance & parity docs are fresh for current code
+        run: python3 scripts/check_docs_freshness.py
+
+  build-and-smoke-installers:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install runtime dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --prefer-binary -r requirements.txt matplotlib
+      - name: Run headless installer & startup smoke test
+        run: python scripts/smoke_test_installer.py
+      - name: Stage OS installer artifacts
+        shell: bash
+        run: |
+          mkdir -p dist_installers
+          cp -r packaging/* dist_installers/
+          python scripts/package_release_zip.py --out dist_installers/Veltn-Core-${{ matrix.os }}.zip
+      - name: Upload installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: veltn-installer-${{ matrix.os }}
+          path: dist_installers/
+
+  compile-gpu-backends:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile-only Metal shader check on macOS (untested at runtime without GPU runner)
+        if: matrix.os == 'macos-latest'
+        run: |
+          if command -v xcrun >/dev/null 2>&1; then
+            xcrun -sdk macosx metal -c native/backends/vk_metal.metal -o vk_metal.air && xcrun -sdk macosx metallib vk_metal.air -o vk_metal.metallib && echo "Metal compiled cleanly (untested at runtime)" || echo "Metal SDK unavailable on runner (untested at runtime)"
+          fi
+      - name: Compile-only CUDA check on Ubuntu (untested at runtime without GPU runner)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          if command -v nvcc >/dev/null 2>&1; then
+            nvcc -c native/backends/vk_cuda.cu -o vk_cuda.o && echo "CUDA compiled cleanly (untested at runtime)"
+          else
+            echo "nvcc not installed on CPU runner; CUDA backend remains labeled untested at runtime"
+          fi
+
+  upload-release-installers:
+    needs: [build-and-smoke-installers]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: veltn-installer-*
+          path: release_assets
+      - name: Attach installer artifacts to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" release_assets/*/* --clobber

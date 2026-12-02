@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veltn — Sovereign AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%233b82f6%22/><text x=%2216%22 y=%2222%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22 font-family=%22sans-serif%22 font-weight=%22bold%22>V</text></svg>" />
+  <link rel="stylesheet" href="/static/veltn_app.css">
+  <style>.msg-meta { display: none; }</style>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/static/rtl_logical.css">
+  <script defer src="/static/veltn_vk_i18n.js"></script>
+</head>
+<body>
+  <div id="nonLoopbackBanner" dir="auto" style="display:none;background:linear-gradient(90deg,#7c2d12,#9a3412);color:#ffedd5;padding:8px 16px;font-size:0.84rem;text-align:center;border-bottom:1px solid #fb923c;z-index:9999;">
+    ⚠️ <strong data-i18n="net_warn_title">Network Access Notice:</strong>
+    <span data-i18n="net_warn_body">Veltn is accessed from a non-loopback address. Review Permissions and enable HTTPS (VELTN_HTTPS=1) for microphone access.</span>
+    (<span id="nonLoopbackHost"></span>)
+    <button class="btn" style="padding:2px 8px;font-size:0.75rem;margin:0 4px;" onclick="openSettingsHub('permissions')" data-i18n="tab_permissions">Permissions</button>
+  </div>
+  <div id="veltnAjaxBar"></div>
+  <div id="veltnToastHost" aria-live="polite"></div>
+  <div id="authOverlay" class="auth-overlay">
+    <div class="auth-box">
+      <h2 id="authTitle" style="margin-bottom:6px;">Sign In to Veltn</h2>
+      <p id="authSubtitle" style="font-size:0.84rem;color:var(--muted);margin-top:0;">Enter your username and password to access the platform.</p>
+      <div class="field" style="margin-bottom:10px;"><label>Username</label><input type="text" id="loginUser" placeholder="master_admin" /></div>
+      <div class="field" style="margin-bottom:14px;"><label>Password (min 8 chars)</label><input type="password" id="loginPass" placeholder="••••••••" /></div>
+      <button class="btn primary" style="width:100%;" id="authSubmitBtn" onclick="submitAuth()">Sign In</button>
+      <div id="authError" style="color:var(--danger);font-size:0.82rem;margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleVeltnSidebar(false)"></div>
+  <aside class="sidebar" id="mainSidebar">
+    <div class="brand">
+      <span class="brand-left"><span class="brand-dot"></span> Veltn</span>
+      <button class="icon-btn" style="width:28px;height:28px;" title="Toggle sidebar" onclick="toggleVeltnSidebar()">☰</button>
+    </div>
+    <button class="new-chat-btn" id="sidebarPrimaryBtn" onclick="onSidebarPrimaryClick()" data-i18n="new_chat">+ New chat</button>
+
+    <div id="sidebarRecentsWrap" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;">
+      <div class="side-section-label">Recents</div>
+      <input type="text" id="chatSearchInput" dir="auto" placeholder="🔍 Search chats…" oninput="syncRecentSidebar()" />
+        <div id="recentChatList" class="recent-list" style="max-height:none;flex:1;"></div>
+    </div>
+    <select id="chatThreads" onchange="openChat(this.value)" style="display:none;"></select>
+
+    <div class="sidebar-footer">
+      <button class="nav-btn active" id="navBtnChat" onclick="openChatWorkspace()">💬 <span data-i18n="nav_chat">Chat</span></button>
+      <button class="nav-btn" id="navBtnWork" onclick="openWorkWorkspace()">🧰 <span data-i18n="nav_work">Work &amp; Projects</span></button>
+      <button class="nav-btn" id="navBtnAgents" onclick="openAgentCenterWorkspace()">🤖 <span data-i18n="nav_agents">Agent Center</span></button>
+      <button class="nav-btn" id="navBtnSkills" onclick="openSkillsWorkspace()">🧩 <span data-i18n="nav_skills">Skills (AI &amp; User)</span></button>
+      <button class="nav-btn" id="navBtnBrowser" onclick="openBrowserWorkspace()">🌐 <span data-i18n="nav_browser">User Browser</span></button>
+      <button class="nav-btn" id="navBtnSettings" onclick="openSettingsHub('setup')">⚙ <span data-i18n="nav_settings">Settings</span></button>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="topbarSidebarBtn" title="Toggle Sidebar" onclick="toggleVeltnSidebar()">☰</button>
+        <span id="veltnEngineBadge" class="badge" style="background:rgba(16,185,129,0.12);color:#34d399;border-color:rgba(16,185,129,0.3);font-size:0.7rem;">Veltn v1.0</span>
+        <span id="veltnLiveTelemetryPill" class="badge" style="background:rgba(59,130,246,0.12);color:#93c5fd;border-color:rgba(59,130,246,0.3);font-size:0.7rem;" title="Live System RAM / CPU / GPU Telemetry">📊 RAM/CPU…</span>
+      </div>
+      <div class="seg-pill" role="tablist" aria-label="Workspace Mode">
+        <button id="segChat" class="seg-btn active" onclick="openChatWorkspace()" data-i18n="seg_chat">Chat</button>
+        <button id="segWork" class="seg-btn" onclick="openWorkWorkspace()" data-i18n="seg_work">Work</button>
+        <button id="segAgents" class="seg-btn" onclick="openAgentCenterWorkspace()">Agents</button>
+        <button id="segSkills" class="seg-btn" onclick="openSkillsWorkspace()" data-i18n="seg_skills">Skills</button>
+        <button id="segBrowser" class="seg-btn" onclick="openBrowserWorkspace()" data-i18n="seg_browser">Browser</button>
+      </div>
+      <div class="controls">
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle Dark / Light Theme" onclick="toggleVeltnTheme()">🌓</button>
+        <button class="icon-btn" id="topSettingsBtn" title="Settings &amp; Setup" onclick="openSettingsHub('setup')">⚙</button>
+        <div class="acct-wrap">
+          <button class="icon-btn" title="Account" onclick="document.getElementById('acctPopover').classList.toggle('open')">👤</button>
+          <div id="acctPopover" class="acct-popover">
+            <span id="userBadge" class="badge" style="background:var(--accent-soft);color:#60a5fa;border-color:rgba(59,130,246,0.35);text-align:center;">Guest</span>
+            <span id="statusBadge" class="badge" style="text-align:center;">Active (Supervisor OK)</span>
+            <button class="btn" onclick="document.getElementById('acctPopover').classList.remove('open'); openSettingsHub('setup');">⚙ <span data-i18n="acct_settings">Settings &amp; Setup</span></button>
+            <button class="btn danger master-only" onclick="emergencyStop()" data-i18n="acct_estop">Emergency Stop</button>
+            <button class="btn master-only" onclick="resumeSupervisor()" data-i18n="acct_resume">Resume Supervisor</button>
+            <button class="btn" onclick="quitLocalWork()" data-i18n="acct_quit">Quit Veltn</button>
+            <button class="btn" onclick="logout()" data-i18n="acct_signout">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="settingsBar" class="settings-bar">
+        <strong style="font-size:0.86rem;color:#fff;margin-right:6px;">⚙ <span data-i18n="settings_title">Settings</span></strong>
+        <button class="settings-pill active" data-stab="setup" data-i18n="tab_models" onclick="openSettingsHub('setup', this)">⚡ Models &amp; AI Connections</button>
+        <button class="settings-pill" data-stab="devices" onclick="openSettingsHub('devices', this)">🌐 <span data-i18n="tab_devices">P2P Mesh &amp; Load</span></button>
+        <button class="settings-pill" data-stab="hal" onclick="openSettingsHub('hal', this)">🛠️ <span data-i18n="tab_hal">Self-Code &amp; Native Binary</span></button>
+        <button class="settings-pill" data-stab="knowledge" onclick="openSettingsHub('knowledge', this)">📚 <span data-i18n="tab_knowledge">Knowledge &amp; Dataset</span></button>
+        <button class="settings-pill admin-only" data-stab="maintenance" onclick="openSettingsHub('maintenance', this)">📦 <span data-i18n="tab_maintenance">Local GGUF</span></button>
+        <button class="settings-pill admin-only" data-stab="hub" onclick="openSettingsHub('hub', this)">🌐 <span data-i18n="tab_hub">GitHub Hub (Dual Edition)</span></button>
+        <button class="settings-pill" data-stab="permissions" onclick="openSettingsHub('permissions', this)">🔐 <span data-i18n="tab_permissions">Permissions</span></button>
+        <button class="settings-pill" data-stab="evolution" onclick="openSettingsHub('evolution', this)">🧬 <span data-i18n="tab_evolution">Evolution &amp; Changelog</span></button>
+        <button class="settings-pill admin-only" data-stab="admin" onclick="openSettingsHub('admin', this)">🛡️ <span data-i18n="tab_admin">Admin &amp; Policy</span></button>
+        <span id="vkBackendBadge" class="vk-backend-badge" title="Active Inference Backend"></span><select id="uiLangSelect" title="Interface Language" onchange="changeUiLanguage(this.value)" style="margin-left:auto;background:#0f172a;color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:8px;padding:4px 8px;font-size:0.76rem;flex-shrink:0;"><option value="en">🌐 English</option><option value="ar">🌐 Arabic (AR)</option><option value="es">🌐 Español</option><option value="fr">🌐 Français</option><option value="de">🌐 Deutsch</option><option value="zh">🌐 中文</option><option value="ja">🌐 日本語</option><option value="ru">🌐 Русский</option><option value="tr">🌐 Türkçe</option></select>
+        <button class="btn primary" style="padding:5px 12px;font-size:0.76rem;white-space:nowrap;flex-shrink:0;" onclick="saveVeltnGlobalSettings()">💾 <span data-i18n="btn_save_settings">Save Settings</span></button>
+        <button class="btn" style="padding:5px 12px;font-size:0.76rem;white-space:nowrap;flex-shrink:0;" onclick="openChatWorkspace()">← <span data-i18n="btn_back_chat">Back to Chat</span></button>
+      </div>
+      <div id="veltnTelemetryDock" class="veltn-telemetry-dock">
+        <button id="veltnTelemetryHandle" class="veltn-telemetry-handle" type="button" onclick="toggleVeltnTelemetryDrawer()" title="System Telemetry">📊 System</button>
+        <div id="veltnControlStrip" class="control-kpi-strip">
+          <div class="control-kpi-header">
+            <span>System Telemetry</span>
+            <button type="button" class="control-kpi-close" onclick="toggleVeltnTelemetryDrawer(false)" aria-label="Close">✕</button>
+          </div>
+          <div class="control-kpi-card"><span class="control-kpi-label" data-i18n="kpi_readiness">Readiness Score</span><span id="kpiReadiness" class="control-kpi-val">Checking…</span></div>
+          <div class="control-kpi-card"><span class="control-kpi-label" data-i18n="kpi_hardware">Hardware Engine</span><span id="kpiHardware" class="control-kpi-val">Auto-Detecting…</span></div>
+          <div class="control-kpi-card"><span class="control-kpi-label" data-i18n="kpi_vector">Vector DB &amp; HippoRAG</span><span id="kpiVector" class="control-kpi-val">Loading…</span></div>
+          <div class="control-kpi-card"><span class="control-kpi-label" data-i18n="kpi_memory">Chronicle &amp; Engram</span><span id="kpiMemory" class="control-kpi-val">Loading…</span></div>
+          <div class="control-kpi-card"><span class="control-kpi-label" data-i18n="kpi_proto">Protocols (MCP · A2A)</span><span id="kpiProto" class="control-kpi-val">JSON-RPC 2.0</span></div>
+          <div class="control-kpi-card"><span class="control-kpi-label" data-i18n="kpi_trainer">Safe Trainer Guard</span><span id="kpiTrainer" class="control-kpi-val">Monitoring…</span></div>
+        </div>
+      </div>
+      <section id="tab-dashboard" class="tab-pane active">
+        <div class="chat-stage">
+          <div class="metrics-strip" style="display:none;">
+            <span>Memories: <strong id="valTotal">0</strong></span>
+            <span>Skills: <strong id="valSkills">-</strong></span>
+            <span>MCP: <strong id="valMcp">0</strong></span>
+            <span>System: <strong id="valCpu">-</strong></span>
+            <button class="btn" style="padding:3px 9px;font-size:0.72rem;" onclick="deleteChat(this)" data-i18n="btn_delete_chat">Delete chat</button>
+          </div>
+
+          <div id="chatHero" class="chat-hero">
+            <h1>What’s on your mind today?</h1>
+            <div class="hero-chips">
+              <button class="hero-chip" onclick="quickPrompt('Analyze and optimize my project architecture')">⚡ Deep Architecture Review</button>
+              <button class="hero-chip" onclick="quickPrompt('Search the web for the latest AI breakthroughs today and summarize')">🌐 Live Web Research</button>
+              <button class="hero-chip" onclick="quickPrompt('Help me write clean, tested Python code')">💻 Autonomous Coding</button>
+            </div>
+          </div>
+
+          <div id="chatLog" class="chat-log empty-mode">
+            <div class="msg bot" dir="auto">Ready. Ask anything in any language.</div>
+          </div>
+
+          <div class="composer-wrap">
+            <div id="composerPopover" class="composer-popover">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:0.84rem;color:#fff;">Tools, Files &amp; Engine Options</strong>
+                <button class="icon-btn" style="width:24px;height:24px;font-size:0.75rem;" onclick="toggleComposerPopover(false)">✕</button>
+              </div>
+              <div class="pop-row">
+                <label for="chatAttachment">Attach image, audio or video</label>
+                <input type="file" id="chatAttachment" accept="image/*,audio/*,video/*" style="font-size:0.78rem;" />
+              </div>
+              <div class="pop-row">
+                <label for="chatMediaOutput">Create output file</label>
+                <select id="chatMediaOutput">
+                  <option value="">Text response</option>
+                  <option value="image">SVG card</option>
+                  <option value="audio">WAV tone</option>
+                  <option value="video">MP4 clip</option>
+                </select>
+              </div>
+              <div class="pop-checks">
+                <label><input type="checkbox" id="ttsCheck" /> Voice TTS</label>
+                <label><input type="checkbox" id="offlineCheck" /> Offline local</label>
+              </div>
+              <div style="font-size:0.74rem;color:#34d399;margin:4px 0 6px;">✨ Workflow, model switching, bug repair &amp; self-programming are 100% automatic.</div>
+              <details style="margin-top:4px;font-size:0.78rem;">
+                <summary style="cursor:pointer;color:var(--muted);">⚙️ Manual Override (Auto-Managed)</summary>
+                <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+                  <div class="pop-row">
+                    <label for="chatMode">Chat workflow</label>
+                    <select id="chatMode" onchange="document.getElementById('sourceSkill').hidden = this.value !== 'maintenance'">
+                      <option value="chat" selected>Auto (Chat · Repair · Self-Code · Train)</option>
+                      <option value="task">Task</option>
+                      <option class="admin-only" value="maintenance">Veltn maintenance · analyze, repair or train</option>
+                    </select>
+                  </div>
+                  <select id="sourceSkill" hidden aria-label="Source analysis skill">
+                    <option value="python_ast_analyzer">Python structure (AST)</option>
+                    <option value="python_bytecode_inspector">Python bytecode inspection</option>
+                  </select>
+                  <div class="pop-row admin-only">
+                    <label for="chatAiConnection">AI connection</label>
+                    <select id="chatAiConnection"><option value="">Auto (Smart Relay)</option></select>
+                  </div>
+                  <div class="pop-checks">
+                    <label class="admin-only"><input type="checkbox" id="autoEditCheck" checked /> Self-Code</label>
+                    <label><input type="checkbox" id="deepCheck" /> Deep review</label>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div id="chatComposer" class="composer-pill">
+              <div id="inlineMedia" hidden style="margin-bottom:8px;"></div>
+              <div class="composer-main-row">
+                <button class="pill-circle-btn" title="Tools, Output Format &amp; Options" onclick="toggleComposerPopover()">＋</button>
+                <button class="pill-circle-btn" title="Attach Image, Audio or Video for Analysis" onclick="document.getElementById('chatAttachment').click()">📎</button>
+                <textarea id="promptInput" dir="auto" data-i18n-placeholder="prompt_placeholder" dir="auto" rows="1" placeholder="Ask anything, search the web, attach audio/video/image, or say fix your code..."></textarea>
+                <select id="chatModeSelect" hidden><option value="auto" selected>Auto</option></select>
+                <select id="chatActiveAgentSelect" class="btn" style="padding:4px 8px;font-size:0.74rem;max-width:165px;background:#1e293b;color:#e2e8f0;border:1px solid rgba(99,102,241,0.45);" title="Select an installed Agent from Agent Center for this chat"><option value="">🤖 Veltn (Auto)</option></select>
+                <span class="badge" style="font-size:0.72rem;border-color:rgba(99,102,241,0.45);color:#a5b4fc;white-space:nowrap;" title="Veltn automatically picks the optimal model, service, web search, or multi-agent team">✨ Auto</span>
+                <button id="micButton" class="pill-circle-btn" title="Speak (Mic)" onclick="startVoiceInput()">🎤</button>
+                <button id="liveVoiceButton" class="pill-circle-btn" title="Start live voice" onclick="toggleLiveVoice()">🎙️</button>
+                <button id="sendQueryBtn" class="pill-send-btn" title="Send (Enter)" onclick="sendQuery()">↑</button>
+                <button id="editPromptBtn" class="pill-send-btn" title="Stop &amp; edit prompt" onclick="editLastPrompt()" style="display:none;background:#2563eb;color:#ffffff;font-weight:700;">✏️</button>
+                <button id="stopQueryBtn" class="pill-send-btn" title="Stop thinking / generating" onclick="stopActiveGeneration()" style="display:none;background:#dc2626;color:#ffffff;font-weight:700;">⏹</button>
+              </div>
+            </div>
+
+            <div class="composer-footer">
+              <span id="veltnFitBadge" style="color:#60a5fa;"></span>
+              <span id="dropHint">Drop or paste images · Enter to send · Shift+Enter for new line</span> <button class="btn" style="padding:2px 7px;font-size:0.7rem;" onclick="exportActiveChatMarkdown()">📥 Export MD</button> <button class="btn" style="padding:2px 7px;font-size:0.7rem;" onclick="printActiveChatPdf()">🖨️ Print / PDF</button>
+              <span id="micStatus" role="status" aria-live="polite"></span>
+              <span id="chatHistoryStatus" role="status"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-maintenance" class="tab-pane admin-only">
+        <div class="card admin-only">
+          <h2>Use a different local model</h2>
+          <label for="localGgufPath">Path to a GGUF model on this computer</label>
+          <input type="text" id="localGgufPath" type="text" />
+          <button class="btn primary" onclick="activateLocalGguf(this)">Test and activate</button>
+          <p id="activateModelStatus" role="status"></p>
+        </div>
+      </section>
+
+      <section id="tab-multimodal" class="tab-pane">
+        <div class="card">
+          <h2>Analyze Audio, Video & Images</h2>
+          <input type="file" id="mediaFileInput" accept="audio/*,video/*,image/*" />
+          <textarea id="mediaPromptInput" dir="auto" rows="2" style="margin-top:10px;" placeholder="What should be analyzed in this media file?"></textarea>
+          <div class="row"><button class="btn primary" onclick="analyzeMediaFile()">Analyze Media</button></div>
+          <pre id="mediaAnalysisOutput">Select an audio, video, or image file to inspect.</pre>
+        </div>
+        <div class="card">
+          <h2>Synthesize Audio, Image & Video</h2>
+          <div class="row" style="margin-top:0;">
+            <select id="genMediaType" style="flex:1;">
+              <option value="audio">Generate Audio (WAV)</option>
+              <option value="image">Generate Image (SVG)</option>
+              <option value="video">Generate Video (MP4 via ffmpeg)</option>
+            </select>
+            <input type="number" id="genDuration" value="1.5" step="0.5" min="0.5" max="10" style="flex:1;" />
+            <input type="number" id="genFreq" value="440" step="20" min="100" max="2000" style="flex:1;" />
+            <button class="btn primary" onclick="generateMedia()">Generate</button>
+          </div>
+          <div id="mediaPlayerBox" style="margin-top:12px;"></div>
+          <pre id="mediaGenOutput">Ready to generate audio, image, or video.</pre>
+        </div>
+      </section>
+
+      <section id="tab-planner" class="tab-pane">
+        <div class="card">
+          <h2>Autonomous Planner & Self-Correcting Loop (/engine)</h2>
+          <div class="row" style="margin-bottom:8px;">
+          <select id="workExecMode"><option value="local">Local Execution</option><option value="private_pool">Trusted Private Pool</option><option value="public_pool">Public Volunteer Pool (Shareable Math/Data Only)</option></select>
+          <input type="text" id="workProjId" placeholder="Project ID (optional)" style="max-width:220px;" />
+          <select id="workWorkflowType"><option value="">General Work</option><option value="document">Document Q&amp;A / Summary</option><option value="spreadsheet">Spreadsheet Pipeline</option></select>
+          <input type="file" id="workFileInput" style="max-width:220px;" />
+          <button class="btn" type="button" id="workUploadBtn" onclick="uploadWorkFile()">Upload File</button>
+          <button class="btn" type="button" id="workInspectBtn" onclick="inspectWorkWorkbook()">Inspect Workbook</button>
+          <input type="text" id="workAttachmentIds" placeholder="Attachment ID (att_...)" style="max-width:200px;" />
+        </div>
+        <div id="workUploadStatus" class="muted" style="margin-bottom:6px;"></div>
+        <div id="workSpreadsheetParams" class="row" style="margin-bottom:8px;">
+          <input type="text" id="workLeftSheet" placeholder="Left sheet (e.g. Orders)" style="max-width:150px;" />
+          <input type="text" id="workRightSheet" placeholder="Right sheet (e.g. Customers)" style="max-width:150px;" />
+          <input type="text" id="workJoinKey" placeholder="Join key (e.g. customer_id)" style="max-width:150px;" />
+          <input type="text" id="workDedupCols" placeholder="Dedup cols (e.g. order_id)" style="max-width:150px;" />
+          <input type="text" id="workGroupCol" placeholder="Group col (e.g. region)" style="max-width:140px;" />
+          <input type="text" id="workValueCol" placeholder="Value col (e.g. sales)" style="max-width:140px;" />
+          <label><input type="checkbox" id="workAddChart" checked /> Chart</label>
+        </div>
+        <div id="workArtifactDownloads" class="row" style="margin-bottom:8px;"></div>
+        <input type="text" id="goalInput" dir="auto" placeholder="Enter a high-level objective..." />
+          <div class="row"><button class="btn primary" onclick="runPlan()">Run Agentic Plan</button></div>
+          <pre id="planOutput">No plan executed yet.</pre>
+        </div>
+      </section>
+
+      <section id="tab-memory" class="tab-pane">
+        <div class="card" style="margin-bottom:12px;border-color:rgba(139,92,246,0.45);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <h2 style="margin:0;">🧠 Persistent Long-Term Memory Manager</h2>
+            <button class="btn" onclick="loadLongTermMemoryUI()">↻ Refresh Facts</button>
+          </div>
+          <div class="row" style="margin-top:0;gap:8px;margin-bottom:8px;">
+            <input type="text" id="ltmNewFactInput" dir="auto" placeholder="Add a permanent fact to remember across all sessions..." style="flex:1;" />
+            <button class="btn primary" onclick="addLongTermFactUI()">+ Save Fact</button>
+          </div>
+          <div id="ltmFactsList" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;">Click Refresh Facts to view stored cross-session memories.</div>
+        </div>
+        <div class="card" style="margin-bottom:12px;border-color:rgba(59,130,246,0.45);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <h2 style="margin:0;">⚡ Local GGUF &amp; Speculative Decoding Runtime Tuning</h2>
+            <button class="btn primary" onclick="saveRuntimeTuningUI()">💾 Apply Tuning</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
+            <label style="font-size:0.78rem;">GPU Layers (-1=All)<input type="number" id="tuneGpuLayers" value="-1" min="-1" max="128" style="width:100%;" /></label>
+            <label style="font-size:0.78rem;">Context Window<input type="number" id="tuneCtx" value="8192" min="1024" max="131072" step="1024" style="width:100%;" /></label>
+            <label style="font-size:0.78rem;">CPU Threads<input type="number" id="tuneThreads" value="4" min="1" max="128" style="width:100%;" /></label>
+            <label style="font-size:0.78rem;">Speculative k (2-8)<input type="number" id="tuneLookahead" value="4" min="2" max="8" style="width:100%;" /></label>
+            <label style="font-size:0.78rem;grid-column:1/-1;">Draft GGUF Path (Speculative Decoding --model-draft)<input type="text" id="tuneDraftModelPath" placeholder="Optional: path to 0.5B-1.5B draft .gguf for 2x faster decoding..." style="width:100%;" /></label>
+          </div>
+          <div id="tuneStatusMsg" style="font-size:0.76rem;color:#94a3b8;margin-top:6px;"></div>
+        </div>
+        <div class="card">
+          <h2>Multi-Tier SQLite & Vector Memory Explorer</h2>
+          <div class="row" style="margin-top:0;">
+            <input type="text" id="memSearchInput" dir="auto" placeholder="Search memories..." style="flex:2;" />
+            <select id="memTierSelect" style="flex:1;">
+              <option value="">All Tiers</option>
+              <option value="working">working</option><option value="episodic">episodic</option>
+              <option value="procedural">procedural</option><option value="skill">skill</option>
+            </select>
+            <button class="btn primary" onclick="loadMemories()">Search</button>
+            <button class="btn" onclick="consolidateMemory()">Consolidate</button>
+            <button class="btn" onclick="pruneMemory()">Prune</button>
+          </div>
+          <table style="margin-top:12px;">
+            <thead><tr><th>ID</th><th>Tier</th><th>Title</th><th>Importance</th><th>Pinned</th></tr></thead>
+            <tbody id="memTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-gateway" class="tab-pane">
+        <div class="card">
+          <h2>MCP Tool Gateway & OpenAPI Auto-Adapter</h2>
+          <textarea id="openapiInput" rows="5" placeholder='{"servers":[{"url":"https://generativelanguage.googleapis.com/v1beta"}],"paths":{"/models":{"get":{"operationId":"list_models","summary":"List models"}}}}'></textarea>
+          <div class="row"><button class="btn primary" onclick="ingestOpenApi()">Register OpenAPI Tools</button></div>
+          <pre id="gatewayOutput">Registered tools appear here after Supervisor & Firewall checks.</pre>
+        </div>
+      </section>
+
+      <section id="tab-work" class="tab-pane">
+        <div class="chat-stage" style="max-width:900px;">
+          <div style="text-align:center;padding:18px 8px 16px;">
+            <h1 style="font-size:1.75rem;font-weight:600;margin:0 0 6px;color:#fff;">Veltn Work Studio</h1>
+            <p style="margin:0;color:var(--muted);font-size:0.88rem;">Autonomous multi-step coding, web research, self-upgrades, and distributed Multi-AI / P2P execution.</p>
+          </div>
+
+          <div class="composer-pill" style="margin-bottom:16px;">
+            <textarea id="workGoalInput" dir="auto" rows="3" placeholder="Describe a project, coding task, research report, or self-upgrade objective..." style="background:transparent;border:none;outline:none;resize:vertical;color:#fff;width:100%;font-size:0.95rem;"></textarea>
+            <div class="row" style="justify-content:space-between;margin-top:8px;">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="workRunMode" hidden><option value="auto" selected>Auto</option></select>
+                <span class="badge" style="font-size:0.74rem;border-color:rgba(99,102,241,0.45);color:#a5b4fc;">✨ Auto Model &amp; Agent Routing</span>
+                <input type="text" id="projRepo" placeholder="Optional repo/folder path" style="width:210px;padding:5px 10px;font-size:0.78rem;border-radius:999px;" />
+              </div>
+              <button class="btn primary" style="border-radius:999px;padding:8px 18px;" onclick="runWorkStudioTask()">▶ Run Autonomous Task</button>
+            </div>
+          </div>
+
+          <div id="workLiveResultCard" class="card" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong id="workLiveTitle" style="color:#fff;font-size:0.9rem;">Execution Result</strong>
+              <span id="workLiveBadge" class="badge">Ready</span>
+            </div>
+            <div id="workLiveOutput" class="msg bot" dir="auto" style="max-width:100%;padding:4px 0;"></div>
+          </div>
+
+          <div id="workWarRoomCard" class="card" style="border-color:rgba(16,185,129,0.38);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <h2 style="margin:0;">🤝 Multi-Agent War Room (Tasks, Coding, Self-Update &amp; Consensus)</h2>
+              <span class="badge" style="border-color:rgba(16,185,129,0.45);color:#6ee7b7;">✨ Auto-Routed Agents &amp; Models</span>
+            </div>
+            <p style="font-size:0.82rem;color:var(--muted);margin:0 0 10px;">Give a coding, self-update, or complex task here. Veltn automatically picks the optimal model/service and orchestrates Coordinator, Polyglot Coder, Test Sandbox, and Review agents to debate and reach verified consensus.</p>
+            <textarea id="wrObjectiveInput" dir="auto" rows="3" placeholder="Describe the task, code to build, or system upgrade for the multi-agent team (any language)..."></textarea>
+            <div class="row" style="margin-top:8px;">
+              <button class="btn primary" id="wrRunBtn" onclick="runWarRoomSession()">🤝 Start Multi-Agent Task</button>
+              <button class="btn" onclick="loadWarRoomHistory()">🔄 Refresh History</button>
+              <span id="wrStatusMsg" style="font-size:0.8rem;color:#60a5fa;"></span>
+            </div>
+
+            <div id="wrConsensusCard" style="display:none;margin-top:12px;background:#0b1314;border:1px solid rgba(16,185,129,0.45);border-radius:12px;padding:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                <strong style="color:#34d399;font-size:0.9rem;">✅ Final Multi-Agent Consensus</strong>
+                <span id="wrConsensusMeta" class="badge">Consensus</span>
+              </div>
+              <div id="wrConsensusBody" dir="auto" style="white-space:pre-wrap;font-size:0.86rem;line-height:1.6;color:#f3f4f6;"></div>
+            </div>
+
+            <div id="wrTranscriptCard" style="display:none;margin-top:12px;">
+              <strong style="font-size:0.86rem;color:#fff;display:block;margin-bottom:8px;">💬 Live Agent-to-Agent Dialogue</strong>
+              <div id="wrTranscriptList" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+
+            <details style="margin-top:12px;">
+              <summary style="font-size:0.82rem;color:var(--muted);cursor:pointer;">📜 Recent Multi-Agent Sessions</summary>
+              <div id="wrHistoryList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+            </details>
+          </div>
+
+          <div id="omniModalStudioCard" class="card" style="border-color:rgba(244,114,182,0.38);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <h2 style="margin:0;">🎨 Omni-Modal Studio (Image Gen · Video Gen · Multilingual OCR · Any-Format File AI)</h2>
+              <span class="badge" style="border-color:rgba(244,114,182,0.45);color:#f9a8d4;">✨ Auto-Learn to Vector DB</span>
+            </div>
+            <p style="font-size:0.82rem;color:var(--muted);margin:0 0 10px;">Generate images &amp; MP4 videos, run multilingual OCR on photos, analyze videos, or drop ANY file (ZIP, SQLite, JWT, Base64, PDF, Excel, PowerPoint, Code) so Veltn understands it and grows its memory automatically.</p>
+            <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <input type="text" id="omniPromptInput" dir="auto" style="flex:1;min-width:220px;" placeholder="Describe an image or video to generate (any language)..." />
+              <button class="btn primary" onclick="omniGenerateImage()">🖼️ Generate Image</button>
+              <button class="btn primary" onclick="omniGenerateVideo()">🎬 Generate Video</button>
+            </div>
+            <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <input type="file" id="omniAnyFileInput" style="max-width:320px;" />
+              <button class="btn" onclick="omniAnalyzeAnyFile()">🔍 OCR / Analyze Any File &amp; Auto-Learn</button>
+              <span id="omniStudioStatus" style="font-size:0.8rem;color:#f472b6;"></span>
+            </div>
+            <div id="omniMediaPreview" style="margin-top:8px;"></div>
+            <pre id="omniAnalysisOut" dir="auto" style="display:none;background:#0a0d14;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:0.8rem;white-space:pre-wrap;max-height:240px;overflow:auto;margin-top:8px;"></pre>
+          </div>
+
+          <div id="autopilotCard" class="card" style="border-color:rgba(99,102,241,0.4);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <h2 style="margin:0;">🤖 Autonomous Free-Run Mode (Autopilot Builder)</h2>
+              <span id="autopilotStateBadge" class="badge">Idle</span>
+            </div>
+            <p style="font-size:0.82rem;color:var(--muted);margin:0 0 10px;">Give Veltn a goal and let it work freely in the background: auto-install missing Python libraries, search the web, upgrade code, verify in sandbox, and rebuild the C binary.</p>
+            <div class="form-grid">
+              <div class="field"><label>Autonomous Goal</label><input type="text" id="apObjective" dir="auto" placeholder="e.g. Build & optimize a web scraper or upgrade Veltn search..." /></div>
+              <div class="field"><label>Auto-Install Python Libraries (optional, comma-separated)</label><input type="text" id="apPackages" placeholder="e.g. beautifulsoup4, pandas, httpx" /></div>
+              <div class="field"><label>Max Cycles</label><input type="number" id="apMaxCycles" value="3" min="1" max="10" /></div>
+            </div>
+            <div class="row">
+              <label style="font-size:0.8rem;"><input type="checkbox" id="apAllowPip" checked /> Auto-install libraries</label>
+              <label style="font-size:0.8rem;"><input type="checkbox" id="apAllowWeb" checked /> Live Web Research</label>
+              <label style="font-size:0.8rem;"><input type="checkbox" id="apAllowC" checked /> Rebuild C Binary</label>
+              <button class="btn primary" onclick="startVeltnAutopilot()">🚀 Start Free-Run Autopilot</button>
+              <button class="btn danger" onclick="stopVeltnAutopilot()">⏹ Stop</button>
+            </div>
+            <pre id="autopilotLogOut" style="margin-top:10px;max-height:180px;">Autopilot ready.</pre>
+          </div>
+
+          <details class="card" style="cursor:pointer;">
+            <summary style="font-weight:600;color:#fff;font-size:0.9rem;">📁 Projects, Task Steering &amp; Live Logs</summary>
+            <div style="margin-top:12px;">
+              <div class="form-grid">
+                <div class="field"><label>Project Name</label><input type="text" id="projName" placeholder="My Python Project" /></div>
+                <div class="field"><label>Active Task ID</label><input type="text" id="activeJobId" placeholder="job_..." /></div>
+                <div class="field"><label>Steering Instruction</label><input type="text" id="steerInput" placeholder="Add clarification or correction..." /></div>
+              </div>
+              <div class="row">
+                <button class="btn primary" onclick="createProject()">+ Create Project</button>
+                <button class="btn" onclick="loadWorkHome()">Refresh</button>
+                <button class="btn" onclick="pollJobEvents(false)">Reconnect Events</button>
+                <button class="btn primary" onclick="steerActiveJob()">Steer</button>
+                <button class="btn" onclick="jobAction('pause')">Pause</button>
+                <button class="btn" onclick="jobAction('resume')">Resume</button>
+                <button class="btn danger" onclick="jobAction('cancel')">Cancel</button>
+              </div>
+              <pre id="projectsOutput" style="margin-top:10px;">-</pre>
+              <pre id="jobEventsOutput" style="margin-top:10px;">-</pre>
+              <div id="artifactsList" style="margin-top:10px;"></div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="tab-agents" class="tab-pane">
+        <div class="card" id="agentCenterRoot" style="margin-bottom:14px;border-color:rgba(99,102,241,0.45);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <h2 style="margin:0;">🧩 Agent Center — Enterprise Agent &amp; Skills Ecosystem</h2>
+              <div style="font-size:0.8rem;color:#94a3b8;">Import ZIP / GitHub agents, SKILL.md packages, workflows &amp; MCP manifests with security scanning, per-user controls &amp; rollback.</div>
+            </div>
+            <button class="btn primary" onclick="ecoRefreshAll()">↻ Refresh Ecosystem</button>
+          </div>
+          <div id="ecoSubNav" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+            <button class="btn" onclick="ecoShowView('overview')">📊 Overview</button>
+            <button class="btn" onclick="ecoShowView('agents')">🤖 Installed Agents</button>
+            <button class="btn" onclick="ecoShowView('skills')">🧠 Skills Library</button>
+            <button class="btn" onclick="ecoShowView('workflows')">🔀 Workflows</button>
+            <button class="btn primary" onclick="ecoShowView('import')">📥 Import Center</button>
+            <button class="btn" onclick="ecoShowView('categories')">🏷️ Categories</button>
+            <button class="btn" onclick="ecoShowView('executions')">📜 Execution History</button>
+            <button class="btn" onclick="ecoShowView('security')">🛡️ Security &amp; Permissions</button>
+            <button class="btn" id="ecoBtnSentinel" onclick="ecoShowView('sentinel'); sentinelRefresh();">🛡️ Veltn Sentinel</button>
+            <button class="btn" onclick="ecoShowView('settings')">⚙️ Settings</button>
+          </div>
+          <div id="ecoStatusWrap" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(99,102,241,0.45);background:rgba(15,23,42,0.85);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div id="ecoStatusText" style="font-size:0.84rem;font-weight:600;color:#e2e8f0;">Working...</div>
+              <button class="btn" style="padding:2px 8px;font-size:0.72rem;" onclick="document.getElementById('ecoStatusWrap').style.display='none'">✕</button>
+            </div>
+            <div id="ecoProgressTrack" style="display:none;margin-top:8px;height:6px;border-radius:999px;background:rgba(148,163,184,0.2);overflow:hidden;">
+              <div id="ecoProgressFill" style="height:100%;width:35%;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#8b5cf6,#10b981);transition:width 0.35s ease;"></div>
+            </div>
+          </div>
+
+          <div id="ecoView-overview" class="eco-view">
+            <div id="ecoOverviewStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px;"></div>
+            <details style="margin-top:8px;">
+              <summary style="cursor:pointer;font-size:0.78rem;color:#94a3b8;">🔍 Technical Details (JSON)</summary>
+              <pre id="ecoOverviewRaw" style="max-height:220px;overflow:auto;margin-top:6px;">Loading ecosystem overview via AJAX...</pre>
+            </details>
+          </div>
+
+          <div id="ecoView-sentinel" class="eco-view" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 14px;border-radius:10px;border:1px solid rgba(56,189,248,0.28);background:rgba(15,23,42,0.55);">
+              <div>
+                <div style="font-size:0.9rem;font-weight:700;">🛡️ Veltn Sentinel — Dual-Graph &amp; Defensive Audit</div>
+                <div style="font-size:0.76rem;color:#94a3b8;">SQLite Asset+Exploration Graph · SSRF/Argv Guard · RTK Log Compression</div>
+              </div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;cursor:pointer;">
+                <input id="sentinelEnableToggle" type="checkbox" checked onchange="sentinelToggleModule(this.checked)" />
+                <span>Module Enabled</span>
+              </label>
+            </div>
+            <div id="sentinelKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px;">
+              <div class="card" style="padding:10px;"><div style="font-size:0.7rem;color:#94a3b8;">ASSETS</div><div id="sKpiAssets" style="font-size:1.2rem;font-weight:700;">0</div></div>
+              <div class="card" style="padding:10px;"><div style="font-size:0.7rem;color:#94a3b8;">COVERAGE</div><div id="sKpiCov" style="font-size:1.2rem;font-weight:700;color:#34d399;">0%</div></div>
+              <div class="card" style="padding:10px;"><div style="font-size:0.7rem;color:#94a3b8;">GRAPH NODES</div><div id="sKpiNodes" style="font-size:1.2rem;font-weight:700;color:#38bdf8;">0</div></div>
+              <div class="card" style="padding:10px;"><div style="font-size:0.7rem;color:#94a3b8;">FINDINGS</div><div id="sKpiFindings" style="font-size:1.2rem;font-weight:700;color:#fbbf24;">0</div></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+              <input id="sentinelScopeInput" type="text" placeholder="Authorized hosts or URLs (e.g. veltn.com, example.com)" style="flex:1;min-width:220px;" />
+              <label style="display:flex;align-items:center;gap:4px;font-size:0.8rem;white-space:nowrap;"><input id="sentinelAllowLocal" type="checkbox" /> Allow Loopback</label>
+              <button class="btn" onclick="sentinelSaveScope()">🔒 Set Scope</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+              <select id="sentinelMode" style="width:165px;flex:0 0 165px;">
+                <option value="http">HTTP Audit</option>
+                <option value="local">Local Repo SAST</option>
+                <option value="posture">Runtime Posture</option>
+              </select>
+              <input id="sentinelTargetInput" type="text" placeholder="https://veltn.com/ or local folder path" style="flex:1;min-width:220px;" />
+              <button class="btn primary" onclick="sentinelRunAudit()">🛡️ Run Audit</button>
+              <button class="btn" onclick="sentinelExportReport()">📄 Report</button>
+            </div>
+            <div id="sentinelFindingsList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
+            <details id="sentinelRawDetails" style="margin-top:8px;">
+              <summary style="cursor:pointer;font-size:0.78rem;color:#94a3b8;">🔍 Technical Details (JSON / Markdown Report)</summary>
+              <pre id="sentinelOutput" style="max-height:220px;overflow:auto;font-size:0.78rem;margin-top:6px;">Loading Veltn Sentinel status...</pre>
+            </details>
+          </div>
+
+          <div id="ecoView-agents" class="eco-view" style="display:none;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <input id="ecoSearchInput" type="text" placeholder="Search agents, skills, categories..." style="flex:2;min-width:180px;" oninput="ecoLoadPackages()" />
+              <select id="ecoCategoryFilter" onchange="ecoLoadPackages()" style="flex:1;min-width:140px;"><option value="">All Categories</option></select>
+              <select id="ecoSortSelect" onchange="ecoLoadPackages()" style="min-width:130px;">
+                <option value="updated_at">Sort: Recent</option>
+                <option value="name">Sort: Name</option>
+                <option value="installed_at">Sort: Installed</option>
+              </select>
+              <button class="btn" id="ecoLayoutToggleBtn" onclick="ecoToggleLayout()">▦ Grid / List</button>
+            </div>
+            <div id="ecoPackagesContainer" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+              <button class="btn" onclick="ecoChangePage(-1)">← Prev</button>
+              <span id="ecoPageLabel" style="font-size:0.8rem;color:#94a3b8;">Page 1</span>
+              <button class="btn" onclick="ecoChangePage(1)">Next →</button>
+            </div>
+          </div>
+
+          <div id="ecoView-skills" class="eco-view" style="display:none;">
+            <div style="font-size:0.84rem;color:#cbd5e1;margin-bottom:8px;">Agent Skills Standard (SKILL.md) with 3-Stage Progressive Disclosure — assign shared skills to any agent.</div>
+            <div id="ecoSkillsContainer" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;"></div>
+          </div>
+
+          <div id="ecoView-workflows" class="eco-view" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <div style="font-size:0.84rem;color:#cbd5e1;">🔀 Visual Multi-Agent Workflow Builder (Sequential · Parallel · Conditional · Human Approval)</div>
+              <button class="btn primary" onclick="ecoAddVisualWfStep()">+ Add Agent Step</button>
+            </div>
+            <div id="ecoWfVisualList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
+            <details style="margin-bottom:8px;">
+              <summary style="cursor:pointer;font-size:0.78rem;color:#94a3b8;">Advanced Workflow JSON (Auto-Synced)</summary>
+              <textarea id="ecoWorkflowStepsJson" rows="4" style="width:100%;font-family:monospace;font-size:0.78rem;margin-top:6px;" placeholder='[{"id":"s1","agent_id":"...","prompt":"Analyze {prev_output}"}]'></textarea>
+            </details>
+            <div class="row" style="margin-top:8px;gap:8px;">
+              <input id="ecoWorkflowInput" type="text" placeholder="Initial workflow input..." style="flex:1;" />
+              <button class="btn primary" onclick="ecoRunWorkflow()">▶ Run Workflow</button>
+            </div>
+            <pre id="ecoWorkflowOutput" style="margin-top:8px;max-height:220px;overflow:auto;">Ready.</pre>
+          </div>
+
+          <div id="ecoView-import" class="eco-view" style="display:none;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;">
+              <div id="ecoZipDropZone" style="border:2px dashed rgba(99,102,241,0.55);border-radius:10px;padding:14px;text-align:center;" ondragover="event.preventDefault()" ondrop="ecoHandleZipDrop(event)">
+                <div style="font-weight:700;margin-bottom:6px;">📦 ZIP Archive Import</div>
+                <div style="font-size:0.78rem;color:#94a3b8;margin-bottom:8px;">Drag &amp; drop a .zip package or browse local files (SKILL.md, AGENTS.md, agent.yaml, workflow.yaml, MCP)</div>
+                <input type="file" id="ecoZipFileInput" accept=".zip" onchange="ecoPreviewZipFile(this.files[0])" />
+              </div>
+              <div style="border:1px solid rgba(148,163,184,0.25);border-radius:10px;padding:14px;">
+                <div style="font-weight:700;margin-bottom:6px;">🐙 GitHub Repository Import</div>
+                <input id="ecoGhUrl" type="text" placeholder="https://github.com/owner/repository" style="width:100%;margin-bottom:6px;" />
+                <div style="display:flex;gap:6px;margin-bottom:6px;">
+                  <input id="ecoGhBranch" type="text" placeholder="Branch / Tag / Commit (optional)" style="flex:1;" />
+                  <input id="ecoGhSubdir" type="text" placeholder="Subdirectory (optional)" style="flex:1;" />
+                </div>
+                <input id="ecoGhToken" type="password" placeholder="Private Repo Token (optional, never stored in package)" style="width:100%;margin-bottom:8px;" />
+                <button class="btn primary" onclick="ecoPreviewGitHub()">🔍 Preview GitHub Import</button>
+              </div>
+            </div>
+            <div id="ecoPreviewCard" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.45);">
+              <div style="font-weight:700;margin-bottom:6px;">🔎 Import Preview &amp; Security Scan</div>
+              <div id="ecoPreviewSummary" style="font-size:0.84rem;margin-bottom:8px;padding:8px 10px;border-radius:8px;background:rgba(30,41,59,0.85);color:#f8fafc;"></div>
+              <details>
+                <summary style="cursor:pointer;font-size:0.78rem;color:#94a3b8;margin-bottom:4px;">Technical JSON Details</summary>
+                <pre id="ecoPreviewDetails" style="max-height:220px;overflow:auto;font-size:0.76rem;"></pre>
+              </details>
+              <div class="row" style="gap:8px;margin-top:8px;">
+                <button class="btn primary" onclick="ecoConfirmInstall(false)">✅ Confirm &amp; Install</button>
+                <button class="btn" onclick="ecoConfirmInstall(true)">⚠️ Force Install (Allow Duplicate / Admin Override)</button>
+                <button class="btn" onclick="document.getElementById('ecoPreviewCard').style.display='none'">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="ecoView-categories" class="eco-view" style="display:none;">
+            <div id="ecoCategoriesList" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+          </div>
+
+          <div id="ecoView-executions" class="eco-view" style="display:none;">
+            <pre id="ecoExecutionsOut" style="max-height:260px;overflow:auto;">No executions yet.</pre>
+          </div>
+
+          <div id="ecoView-security" class="eco-view" style="display:none;">
+            <div class="card" style="padding:12px;margin-bottom:10px;border-color:rgba(16,185,129,0.45);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <div>
+                  <div style="font-weight:700;">🛡️ Defensive Security Auditor Skill (OWASP Top 10 · ZAP / Burp / Nessus Triage)</div>
+                  <div style="font-size:0.78rem;color:#94a3b8;">Strictly defensive: audits local code/configs, scores HTTP security headers, and triages exported OWASP ZAP, Burp Suite, or Nessus reports into remediation plans.</div>
+                </div>
+                <button class="btn primary" onclick="ecoInstallDefensiveSkill()">⚡ Install &amp; Activate Security Skill</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <input id="ecoAuditDirInput" type="text" placeholder="Local project path to audit (default: .)" style="flex:1;min-width:200px;" />
+                <button class="btn" onclick="ecoRunLocalSecurityAudit()">🔍 Run Local Hardening Audit</button>
+              </div>
+              <textarea id="ecoScannerReportInput" rows="4" style="width:100%;font-family:monospace;font-size:0.78rem;" placeholder="Paste exported OWASP ZAP (JSON/XML), Burp Suite (XML), or Nessus (.nessus XML) report here for prioritized remediation triage..."></textarea>
+              <div class="row" style="margin-top:6px;gap:8px;">
+                <button class="btn" onclick="ecoTriageScannerReport()">📋 Triage ZAP / Burp / Nessus Report</button>
+              </div>
+              <pre id="ecoDefensiveAuditResult" style="margin-top:8px;max-height:220px;overflow:auto;font-size:0.78rem;">Ready for defensive audit.</pre>
+            </div>
+            <pre id="ecoSecurityAuditOut" style="max-height:220px;overflow:auto;">No security audit records yet.</pre>
+          </div>
+
+          <div id="ecoView-settings" class="eco-view" style="display:none;">
+            <div style="font-size:0.84rem;color:#cbd5e1;">
+              <div><strong>Storage Root:</strong> <code>&lt;VELTN_DATA_DIR&gt;/agent_ecosystem/</code></div>
+              <div><strong>Default Model Policy:</strong> Auto (supports Default, User-Selected, Agent-Specific, and Auto)</div>
+              <div><strong>Shutdown Policy:</strong> Graceful (disabling blocks new runs without deleting installed files)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Executable Agent Profiles</h2>
+          <button class="btn" onclick="loadAgents()">Refresh Agents</button>
+          <pre id="agentsOutput" style="margin-top:10px;">-</pre>
+        </div>
+      </section>
+
+      
+        
+        <div class="card" id="tutorialCard" style="display:none;margin-bottom:14px;border-color:rgba(56,189,248,0.45);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2 style="margin:0;">Quick Start Tutorial (No Terminal Required)</h2>
+            <button class="btn" onclick="document.getElementById('tutorialCard').style.display='none'">Hide Tutorial</button>
+          </div>
+          <ol style="margin:8px 0 10px 18px;padding:0;color:#cbd5e1;font-size:0.9rem;">
+            <li><strong>Step 1 — Automatic Setup:</strong> Click <em>Go to Setup</em> and press <strong>Install &amp; Run</strong> to download and verify the local AI runtime &amp; model.</li>
+            <li><strong>Step 2 — Wait for Model Ready:</strong> Setup moves automatically from <em>Checking your computer</em> to <em>Opening Work</em>.</li>
+            <li><strong>Step 3 — Chat or Speak:</strong> Type or click <strong>Speak (Mic)</strong> in any language — Veltn auto-detects your language and replies locally.</li>
+          </ol>
+          <div class="row" style="gap:8px;">
+            <button class="btn primary" onclick="guideToSetup()">Go to Setup &amp; Highlight Install &amp; Run</button>
+            <button class="btn" onclick="document.querySelector('.nav-btn[onclick*=dashboard]').click(); document.getElementById('promptInput').focus()">Focus Chat Input</button>
+          </div>
+        </div>
+
+        <section id="tab-setup" class="tab-pane">
+        <div class="card admin-only" id="veltnGlobalSettingsCard" style="margin-bottom:14px;border-color:rgba(16,185,129,0.4);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h2 style="margin:0;">⚡ Execution Permissions &amp; Global Settings</h2>
+            <span id="globalSettingsStatus" style="font-size:0.8rem;color:#34d399;"></span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:10px;font-size:0.83rem;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="setAllowShell" checked /> Allow Local Shell &amp; Build Execution</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="setAllowPip" checked /> Allow Auto Package Install (pip)</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="setAllowUpgrade" checked /> Allow Autonomous Self-Upgrade</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="setAllowRelease" checked /> Allow Local Release Build (ZIP)</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="setSmartRelay" checked /> Smart Multi-Model Relay</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="setVoiceAutoMute" checked /> Auto-Mute Mic While Speaking</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="setAllowGitClone" checked /> Allow Auto Git Clone</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="setAllowNpm" checked /> Allow Auto npm Install</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="setAllowModelDl" checked /> Allow Auto Model Download</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="setAllowSysTool" checked /> Allow System Tool Auto-Install</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="setAllowMcp" checked /> Allow Auto MCP Install</label>
+          </div>
+          <div class="row" style="gap:8px;">
+            <button class="btn primary" onclick="saveVeltnGlobalSettings()">💾 Save All Settings</button>
+          </div>
+        </div>
+        <div class="card admin-only" id="veltnDiagPanel" style="margin-bottom:14px;border-color:rgba(245,158,11,0.38);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h2 style="margin:0;">🩺 Download &amp; Install Diagnostics</h2>
+            <button class="btn" onclick="loadVeltnDiagnostics()">🔄 Refresh Diagnostics</button>
+          </div>
+          <div id="veltnDiagList" style="font-size:0.8rem;color:var(--muted);">No failed downloads or installs recorded.</div>
+        </div>
+        <div class="card" id="setupCard" style="margin-bottom:14px;">
+          <h2>First-Launch Setup</h2>
+          <div id="setupStateLabel" style="font-weight:600;margin-bottom:6px;">Checking your computer</div>
+          <div id="setupSizeSummary" style="font-size:0.9rem;color:#94a3b8;margin-bottom:8px;">
+            Recommended download: loading... | Required free space: loading...
+          </div>
+          <div id="setupStatusMsg" style="font-size:0.85rem;color:#38bdf8;margin-bottom:6px;"></div>
+          <progress id="setupProgress" value="0" max="100" style="width:100%;height:12px;margin-bottom:10px;"></progress>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <button class="btn primary" id="installRunBtn" onclick="installAndRunSetup()">Install &amp; Run</button>
+            <button class="btn" onclick="pauseSetup()">Pause</button>
+            <button class="btn" onclick="resumeSetup()">Resume</button>
+            <button class="btn danger" onclick="cancelSetup()">Cancel</button>
+            <button class="btn" onclick="repairSetup()">Repair</button>
+            <button class="btn" onclick="document.getElementById('setupCard').style.display='none'">Open Local Work Tools</button>
+          </div>
+          <details style="margin-top:6px;">
+            <summary style="cursor:pointer;">Advanced (Model Choice, Paths, Runtime &amp; Offline Bundle)</summary>
+            <div class="form-grid" style="margin-top:8px;">
+              <div class="field"><label>Model Profile</label>
+                <select id="setupModelSelect" onchange="renderSetupModelSummary()"></select>
+                <button class="btn" onclick="loadSetupStatus(true)">Refresh models</button>
+              </div>
+              <div class="field"><label>Offline Bundle Path (Optional)</label><input type="text" id="setupOfflineBundle" placeholder="C:\Users\...\omniedge_offline_bundle.zip" /></div>
+            </div>
+          </details>
+          <details style="margin-top:6px;">
+            <summary style="cursor:pointer;">Diagnostics</summary>
+            <pre id="setupDiagnostics" style="font-size:0.8rem;white-space:pre-wrap;"></pre>
+          </details>
+        </div>
+
+      
+        <div class="card" id="veltnOpenAiProxyCard" style="margin-bottom:14px;border-color:rgba(56,189,248,0.45);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+            <h2 style="margin:0;">🚀 Drop-In OpenAI-Compatible Proxy (Cursor · VS Code · Cline · SDK)</h2>
+            <span class="badge" style="color:#38bdf8;border-color:rgba(56,189,248,0.45);">/v1/chat/completions · /v1/embeddings</span>
+          </div>
+          <p style="font-size:0.8rem;color:var(--muted);margin:0 0 8px;">Point any OpenAI-compatible client to your local Veltn proxy URL below to automatically enable Prefix-Safe C/ASM context compression (40–90% fewer tokens) and O(1) zero-cost caching:</p>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:0;">
+            <input type="text" id="veltnProxyBaseUrl" readonly value="http://127.0.0.1:8787/v1" style="flex:1;min-width:220px;font-family:monospace;font-size:0.82rem;" />
+            <button class="btn primary" onclick="navigator.clipboard?.writeText(document.getElementById('veltnProxyBaseUrl').value);this.textContent='✅ Copied!';setTimeout(()=>this.textContent='📋 Copy Proxy URL',1500);">📋 Copy Proxy URL</button>
+          </div>
+        </div>
+
+        <div class="card admin-only" id="onlineZeroDownloadCard" style="margin-bottom:14px;border-color:rgba(59,130,246,0.42);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h2 style="margin:0;">☁️ Zero-Download Online Models (Use 38+ Models Directly Online)</h2>
+            <span id="onlineModelBadge" class="badge">Local Mode</span>
+          </div>
+          <p style="font-size:0.82rem;color:var(--muted);margin-top:0;">Run Qwen 3, DeepSeek R1/V3, Llama 4, Gemini 2.5, Claude, GPT-4.1, Mistral, Grok, and Kimi directly from online sources (OpenRouter, Hugging Face Router, Groq, Gemini, DeepSeek, OpenAI, Together AI) without downloading gigabytes to your drive.</p>
+          <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;color:#fff;cursor:pointer;">
+              <input type="checkbox" id="onlineModeEnabled" /> <strong>Enable Zero-Download Online Mode</strong>
+            </label>
+          </div>
+          <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <select id="onlineProviderSelect" onchange="onOnlineProviderChange()" style="flex:1;min-width:210px;">
+              <option value="openrouter">OpenRouter (300+ Models · Free &amp; Paid)</option>
+              <option value="huggingface">Hugging Face Router (Zero-Download Open Models)</option>
+              <option value="groq">Groq Cloud (Ultra-Fast Free Tier)</option>
+              <option value="gemini">Google Gemini API</option>
+              <option value="deepseek">DeepSeek API (V3 / R1)</option>
+              <option value="openai">OpenAI API</option>
+              <option value="together">Together AI</option>
+              <option value="custom">Custom OpenAI-Compatible Endpoint</option>
+            </select>
+            <select id="onlineModelPresetSelect" onchange="if(this.value) document.getElementById('onlineModelIdInput').value = this.value;" style="flex:1;min-width:220px;">
+              <option value="">Choose from 38+ models…</option>
+            </select>
+          </div>
+          <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <input type="text" id="onlineModelIdInput" value="openrouter/free" placeholder="Model ID (auto-filled)" style="flex:1;min-width:220px;" />
+            <input type="text" id="onlineBaseUrlInput" value="https://openrouter.ai/api/v1/chat/completions" placeholder="Online Endpoint URL (auto-filled)" style="flex:1;min-width:220px;" />
+            <input type="password" id="onlineApiKeyInput" placeholder="Paste Provider API Key / Token" style="flex:1;min-width:180px;" />
+          </div>
+          <div id="onlineProviderSignupBar" style="font-size:0.79rem;color:var(--muted);margin-bottom:10px;">
+            🔑 Need an account or free API key? <a id="onlineProviderSignupLink" href="https://openrouter.ai/keys" target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:underline;font-weight:600;">Sign up &amp; get API key on OpenRouter ↗</a>
+          </div>
+          <div class="row" style="gap:8px;">
+            <button class="btn primary" onclick="saveOnlineZeroDownloadConfig()">💾 Save &amp; Activate Online Mode</button>
+            <button class="btn" onclick="testOnlineZeroDownload()">🔌 Test Online Model</button>
+            <button class="btn" onclick="document.getElementById('setupCard').style.display='block';document.getElementById('setupCard').scrollIntoView({behavior:'smooth'});">⬇️ Download Local GGUF Model</button>
+            <span id="onlineModelStatusMsg" style="font-size:0.8rem;color:#34d399;"></span>
+          </div>
+        </div>
+
+<div class="card admin-only" id="aiConnectionsCard" style="margin-bottom:14px;">
+          <h2>🔌 Multi-AI Pool &amp; Additional API Connections</h2>
+          <p>Test sends a small request to the provider and may use API quota. Hosts must be in Admin policy’s Allowed domains.</p>
+          <div class="form-grid">
+            <label>Provider preset <select id="aiPreset" onchange="fillAiPreset()"></select></label>
+            <label>Connection name <input type="text" id="aiName" maxlength="70" /></label>
+            <label>API protocol <select id="aiProtocol">
+              <option value="openai">OpenAI Chat Completions compatible</option>
+              <option value="anthropic">Anthropic Messages</option>
+              <option value="gemini">Gemini generateContent</option>
+            </select></label>
+            <label>HTTPS base URL <input type="text" id="aiBase" /></label>
+            <label>Model ID <input type="text" id="aiModel" /></label>
+            <label>API key <input type="password" id="aiKey" autocomplete="new-password" placeholder="Leave blank to keep existing key" /></label>
+          </div>
+          <div class="row">
+            <button class="btn primary" onclick="saveAiConnection(this)">Save connection</button>
+            <button class="btn" onclick="resetAiForm()">New connection</button>
+            <button class="btn" onclick="testAllConnections(this)">Test all</button>
+          </div>
+          <p id="aiConnectionStatus" role="status"></p>
+          <div id="aiConnectionList"></div>
+        </div>
+        <div class="card">
+          <h2>🔌 Collective Multi-AI Pool (Run Multiple AIs Simultaneously)</h2>
+          <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">Every saved API above joins one unified Collective Pool together with your local Veltn engine. Test parallel multi-AI synthesis right here:</p>
+          <div class="row" style="margin-top:6px;">
+            <input type="text" id="poolTestPrompt" dir="auto" placeholder="Ask all connected AIs + Local Engine simultaneously..." style="flex:1;" />
+            <button class="btn primary" onclick="runCollectivePoolTest()">⚡ Run All Connected AIs</button>
+          </div>
+          <div id="poolTestOutput" class="msg bot" dir="auto" style="margin-top:10px;max-width:100%;"></div>
+        </div>
+
+        <details class="card" style="margin-bottom:14px;">
+          <summary style="cursor:pointer;font-weight:600;font-size:0.92rem;color:#fff;">⚙️ Advanced Local Multi-Model Routing &amp; Hardware Profile</summary>
+          <div style="margin-top:12px;">
+<div class="card" id="multiModelCard" style="margin-bottom:14px;">
+          <h2>Work Model Routing &amp; Multi-Model Execution</h2>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <label>Model:</label>
+            <select id="workModelPicker">
+              <option value="auto">Auto (Recommended Local)</option>
+              <option value="qwen2.5:14b-instruct-q4_K_M">Qwen 2.5 14B Instruct (Q4_K_M)</option>
+              <option value="qwen2.5:32b-instruct-q4_K_M">Qwen 2.5 32B Instruct (Q4_K_M)</option>
+            </select>
+            <button class="btn primary" onclick="runMultiModelWork()">Run Multi-Model Task</button>
+            <button class="btn" onclick="buildVeltnProfile()">Build Veltn Profile for This PC</button>
+            <button class="btn" onclick="runConnectedPool()">Run All Connected APIs + Local</button>
+          </div>
+          <details>
+            <summary style="cursor:pointer;">Advanced (Role Assignments, Parallel Compare, &amp; Resource Limits)</summary>
+            <div class="form-grid" style="margin-top:8px;">
+              <div class="field"><label>Execution Mode</label>
+                <select id="mmMode"><option value="collaborative">Collaborative (Plan -> Code -> Review)</option><option value="compare">Compare (Parallel / Sequential)</option></select>
+              </div>
+              <div class="field"><label>Planner Model</label><input type="text" id="mmPlanner" value="qwen2.5:14b-instruct-q4_K_M" /></div>
+              <div class="field"><label>Coder Model</label><input type="text" id="mmCoder" value="qwen2.5:14b-instruct-q4_K_M" /></div>
+              <div class="field"><label>Reviewer Model</label><input type="text" id="mmReviewer" value="qwen2.5:14b-instruct-q4_K_M" /></div>
+              <div class="field"><label>Prompt</label><input type="text" id="mmPrompt" placeholder="Task prompt..." /></div>
+            </div>
+          </details>
+          <details style="margin-top:6px;">
+            <summary style="cursor:pointer;">Task Trace (Actual Model, Revision, Runtime, Device)</summary>
+            <pre id="mmTrace" style="font-size:0.8rem;white-space:pre-wrap;"></pre>
+          </details>
+        </div>
+          </div>
+        </details>
+
+            </section>
+
+      <section id="tab-devices" class="tab-pane">
+        <div class="card">
+          <h2>Connected Devices, Contribution Profile &amp; Lifecycle</h2>
+          <div class="row" style="margin-bottom:8px;">
+            <select id="contribProfileSelect" onchange="setContribProfile()">
+              <option value="off">Contribution: Off (Default)</option>
+              <option value="idle_only">Contribution: Idle Only</option>
+              <option value="limited_while_active">Contribution: Limited While Active</option>
+            </select>
+            <button class="btn danger" onclick="quitLocalWork()">Quit &amp; Stop Local Work</button>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Worker ID</label><input type="text" id="wkId" placeholder="win11-rtx5070ti" /></div>
+            <div class="field">
+              <label>Pool Type</label>
+              <select id="wkPool"><option value="private">Private Pool</option><option value="public">Public Volunteer</option></select>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn primary" onclick="enrollWorker()">Enroll Worker (Opt-In)</button>
+            <button class="btn danger" onclick="toggleWorker(false)">Disable &amp; Drain</button>
+            <button class="btn" onclick="loadDevices()">Refresh Devices</button>
+          </div>
+          <pre id="devicesOutput" style="margin-top:10px;">-</pre>
+        </div>
+      </section>
+
+      <section id="tab-hal" class="tab-pane">
+        <div class="card admin-only" id="veltnShellCard" style="margin-bottom:14px;border-color:rgba(56,189,248,0.4);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h2 style="margin:0;">🖥️ Cross-Platform Environment &amp; Shell Executor (Windows · macOS · Linux · Docker)</h2>
+            <span id="veltnEnvBadge" class="badge">Detecting OS…</span>
+          </div>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <input type="text" id="veltnShellCmd" placeholder="Run native command (e.g. python --version, pip list, docker --version)..." style="flex:1;min-width:220px;" onkeydown="if(event.key==='Enter'){event.preventDefault();runVeltnShellCmd();}" />
+            <label style="font-size:0.76rem;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="veltnShellRawChk" /> Raw</label>
+            <button class="btn primary" onclick="runVeltnShellCmd()">▶ Run</button>
+            <button class="btn" onclick="loadVeltnEnv()">🔄 Detect OS/Docker</button>
+          </div>
+          <pre id="veltnShellOut" style="font-size:0.78rem;white-space:pre-wrap;max-height:180px;overflow:auto;">Ready to execute cross-platform commands natively on Windows, macOS, Linux, WSL, or Docker.</pre>
+        </div>
+        <div class="card admin-only" id="veltnRtkCard" style="margin-bottom:14px;border-color:rgba(16,185,129,0.45);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h2 style="margin:0;">⚡ RTK Token-Killer Proxy &amp; Savings Analytics (60–90% Output Compression)</h2>
+            <span id="rtkGainBadge" class="badge" style="background:rgba(16,185,129,0.16);color:#6ee7b7;border-color:rgba(16,185,129,0.4);">RTK Active</span>
+          </div>
+          <p style="font-size:0.8rem;color:var(--muted);margin:0 0 10px;">Automatically compresses verbose CLI outputs (git, pytest/unittest, linters, pip/npm, logs, JSON, trees) before LLM ingestion while preserving exit codes and storing full raw outputs in a content-addressed SQLite recall store.</p>
+          <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <label style="font-size:0.8rem;display:inline-flex;align-items:center;gap:6px;"><input type="checkbox" id="rtkEnabledChk" checked /> Auto-Compress Shell</label>
+            <select id="rtkCodeLevelSelect" style="width:auto;min-width:155px;font-size:0.8rem;">
+              <option value="minimal" selected>Code Filter: Minimal</option>
+              <option value="aggressive">Code Filter: Aggressive</option>
+              <option value="none">Code Filter: None</option>
+            </select>
+            <select id="rtkRecallModeSelect" style="width:auto;min-width:155px;font-size:0.8rem;">
+              <option value="sqlite" selected>Recall Store: SQLite Gzip</option>
+              <option value="disabled">Recall Store: Disabled</option>
+            </select>
+            <button class="btn primary" onclick="saveVeltnRtkConfig()">💾 Save RTK Config</button>
+            <button class="btn" onclick="loadVeltnRtkGain()">📊 Refresh Gain</button>
+          </div>
+          <div id="rtkGainSummary" class="kpi-grid" style="margin-bottom:10px;">
+            <div class="kpi"><div class="kpi-label">Commands Filtered</div><div class="kpi-val" id="rtkStatCmds">0</div></div>
+            <div class="kpi"><div class="kpi-label">Tokens Saved</div><div class="kpi-val" id="rtkStatSaved">0</div></div>
+            <div class="kpi"><div class="kpi-label">Avg Savings</div><div class="kpi-val" id="rtkStatPct">0%</div></div>
+            <div class="kpi"><div class="kpi-label">Recall Hits</div><div class="kpi-val" id="rtkStatRecalls">0</div></div>
+          </div>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <input type="text" id="rtkRecallHashInput" placeholder="Enter 16-char recall hash (from [rtk recall <hash>]) to recover full unfiltered output..." style="flex:1;min-width:220px;" />
+            <button class="btn" onclick="recallVeltnRtkOutput()">🔍 Recall Full Raw Output</button>
+          </div>
+          <pre id="rtkRecallOutput" style="font-size:0.78rem;white-space:pre-wrap;max-height:170px;overflow:auto;">Click "Refresh Gain" to view 90-day token savings or enter a recall hash above.</pre>
+        </div>
+        <div class="card admin-only" id="veltnRsiCard" style="margin-bottom:14px;border-color:rgba(139,92,246,0.45);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <h2 style="margin:0;">🧬 6-Tier Intelligence Stack &amp; Bounded RSI (AI → AGI → ASI → Agents → Self-Evolving → RSI)</h2>
+            <span id="rsiGenBadge" class="badge" style="background:rgba(139,92,246,0.18);color:#c4b5fd;border-color:rgba(139,92,246,0.4);">Generation G0 · Ready</span>
+          </div>
+          <div id="rsiTierGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:12px;">
+            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);"><strong style="color:#60a5fa;">1. AI · Core</strong><div style="font-size:0.75rem;color:var(--muted);margin-top:3px;">39+ Online + Local GGUF + Omni-Modal + Web</div></div>
+            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);"><strong style="color:#34d399;">2. AGI · Generalist</strong><div style="font-size:0.75rem;color:var(--muted);margin-top:3px;">Engram + Chronicle + HippoRAG-2 + Neuro-DNA + Math</div></div>
+            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);"><strong style="color:#a78bfa;">3. ASI · Super-Synthesis</strong><div style="font-size:0.75rem;color:var(--muted);margin-top:3px;">Multi-Model Relay + 8-Agent War Room + ThinkPRM</div></div>
+            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);"><strong style="color:#f59e0b;">4. Autonomous Agents</strong><div style="font-size:0.75rem;color:var(--muted);margin-top:3px;">Autopilot + Task Engine + MCP + A2A + Intent Router</div></div>
+            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);"><strong style="color:#f472b6;">5. Self-Evolving AI</strong><div style="font-size:0.75rem;color:var(--muted);margin-top:3px;">Serial Self-Healer + Skill Distiller + Safe QLoRA + C SIMD</div></div>
+            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);"><strong style="color:#38bdf8;">6. Bounded RSI</strong><div style="font-size:0.75rem;color:var(--muted);margin-top:3px;">Benchmark-gated G→G+1 evolution + Auto-Rollback</div></div>
+          </div>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <input type="text" id="rsiObjectiveInput" dir="auto" placeholder="RSI improvement goal (e.g. optimize latency, strengthen error handling)..." style="flex:1;min-width:220px;" />
+            <select id="rsiMaxGenSelect" style="width:130px;">
+              <option value="1">1 Generation</option>
+              <option value="2" selected>2 Generations</option>
+              <option value="3">3 Generations</option>
+            </select>
+            <button class="btn primary" onclick="runVeltnRSI()">🧬 Run Bounded RSI Cycle</button>
+            <button class="btn" onclick="measureVeltnFitness()">📊 Measure Fitness</button>
+          </div>
+          <pre id="rsiOutput" style="font-size:0.78rem;white-space:pre-wrap;max-height:190px;overflow:auto;">Click "Measure Fitness" or "Run Bounded RSI Cycle" to benchmark and evolve Veltn safely.</pre>
+        </div>
+        <div class="card admin-only" id="veltnSelfHealerCard" style="margin-bottom:14px;border-color:rgba(16,185,129,0.4);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h2 style="margin:0;">🧠 Smart Multi-Model Relay &amp; Background Serial Self-Healer</h2>
+            <span id="relayActiveBadge" class="badge">Relay Ready</span>
+          </div>
+          <p style="font-size:0.82rem;color:var(--muted);margin-top:0;">Veltn merges Online Zero-Download + Multi-AI Pool + Local GGUF in one smart relay, scans all files for syntax/config/UI gaps, and fixes them serially in the background with hot-reload &amp; rollback.</p>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <button class="btn primary" onclick="scanVeltnGaps()">🔍 Scan All Code &amp; System Gaps</button>
+            <button class="btn" onclick="runVeltnSerialHealer()">🔧 Auto-Fix Gaps Serially (Background + Hot-Reload)</button>
+            <button class="btn" onclick="refreshRelayAndHealer()">🔄 Refresh Status</button>
+          </div>
+          <pre id="selfHealerOutput" style="font-size:0.78rem;white-space:pre-wrap;max-height:220px;overflow:auto;">Click "Scan All Code &amp; System Gaps" to inspect the full Veltn repository.</pre>
+        </div>
+        <div class="card">
+          <h2>🛠️ Autonomous Self-Coding &amp; Sovereign Native C Binary</h2>
+          <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">Inspect your compiled C kernel (`libveltn_core.so/.dylib/.dll`), auto-provision missing runtimes (`llama-server`), or command Veltn to safely upgrade its own code with automatic `.bak` backup &amp; rollback.</p>
+          <div class="row">
+            <button class="btn primary" onclick="loadNativeBinaryStatus()">🔄 Refresh Native C Kernel &amp; Bandwidth</button>
+            <button class="btn primary" onclick="rebuildVeltnNativeBinary()">⚡ Build Veltn Sovereign Engine</button>
+            <button class="btn" onclick="runVeltnKernelBenchmark()">🧪 Run Engine Diagnostics</button>
+            <button class="btn" onclick="autoProvisionBinary()">⬇️ Auto-Provision Veltn Runtime</button>
+          </div>
+          <pre id="nativeKernelStatusOut" style="margin-top:10px;">Loading native kernel status...</pre>
+          <div class="row" style="margin-top:12px;">
+            <input type="text" id="selfCodeObjectiveInput" dir="auto" placeholder="Describe a code improvement for Veltn to apply to itself..." style="flex:1;" />
+            <button class="btn primary" onclick="runVeltnEvolution()">🚀 Research, Self-Code &amp; Rebuild Binary</button>
+          </div>
+          <div id="selfCodeResultOut" class="msg bot" dir="auto" style="margin-top:10px;max-width:100%;"></div>
+        </div>
+        <div class="card" id="halCard">
+          <h2>Hardware Abstraction Layer (HAL)</h2>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">OS / Arch</div><div class="kpi-val" id="valArch">-</div></div>
+            <div class="kpi"><div class="kpi-label">RAM (Avail / Total)</div><div class="kpi-val" id="valRam">-</div></div>
+            <div class="kpi"><div class="kpi-label">Accelerator</div><div class="kpi-val" id="valGpu">-</div></div>
+            <div class="kpi"><div class="kpi-label">Rec. Threads / Ctx</div><div class="kpi-val" id="valRec">-</div></div>
+          </div>
+        </div>
+        <div class="card" id="gpuPlannerCard">
+          <h2>⚡ GPU Inference, Multi-GPU &amp; VRAM Planner</h2>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:0;">
+            <label style="font-size:12px;">VRAM/GPU (MB) <input id="gpuPlanVram" type="number" value="8192" style="width:90px;"></label>
+            <label style="font-size:12px;">GPUs <input id="gpuPlanCount" type="number" min="1" max="16" value="1" style="width:60px;"></label>
+            <label style="font-size:12px;">Interconnect
+              <select id="gpuPlanIc"><option value="pcie">PCIe</option><option value="nvlink">NVLink</option><option value="uma">Apple UMA</option></select>
+            </label>
+            <label style="font-size:12px;">Model (B) <input id="gpuPlanParams" type="number" step="0.5" value="7" style="width:70px;"></label>
+            <label style="font-size:12px;">Quant
+              <select id="gpuPlanQuant"><option value="q4_k_m">Q4_K_M</option><option value="q8_0">Q8_0</option><option value="q6_k">Q6_K</option><option value="f16">FP16</option></select>
+            </label>
+            <label style="font-size:12px;">Context <input id="gpuPlanCtx" type="number" step="1024" value="8192" style="width:85px;"></label>
+            <label style="font-size:12px;">KV
+              <select id="gpuPlanKv"><option value="f16">FP16</option><option value="q8_0">Q8_0</option><option value="q4_0">Q4_0</option></select>
+            </label>
+            <button class="btn primary" type="button" onclick="runGpuPlanner()">Analyze GPU Plan</button>
+          </div>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <label style="font-size:12px;">Datacenter Preset
+              <select id="gpuClusterProf">
+                <option value="h200_141gb">NVIDIA H200 SXM5 (141GB)</option>
+                <option value="b200_192gb">NVIDIA B200 SXM (192GB)</option>
+                <option value="h100_80gb">NVIDIA H100 SXM5 (80GB)</option>
+                <option value="mi300x_192gb">AMD MI300X (192GB)</option>
+                <option value="l40s_48gb">NVIDIA L40S (48GB)</option>
+                <option value="rtx4090_24gb">RTX 4090 (24GB)</option>
+              </select>
+            </label>
+            <label style="font-size:12px;">Nodes <input id="gpuClusterNodes" type="number" min="1" max="64" value="1" style="width:55px;"></label>
+            <label style="font-size:12px;">GPUs/Node <input id="gpuClusterGpn" type="number" min="1" max="16" value="8" style="width:55px;"></label>
+            <label style="font-size:12px;">Fabric
+              <select id="gpuClusterFabric"><option value="infiniband_ndr">InfiniBand NDR</option><option value="rocev2">RoCEv2 RDMA</option><option value="ethernet">Ethernet</option></select>
+            </label>
+            <label style="font-size:12px;"><input id="gpuClusterMoe" type="checkbox"> MoE (EP)</label>
+            <button class="btn" type="button" onclick="runClusterPlanner()">Plan Datacenter Cluster</button>
+          </div>
+          <div id="gpuPlannerOut" class="msg bot" dir="auto" style="margin-top:10px;max-width:100%;font-size:13px;">Click <b>Analyze GPU Plan</b> to calculate layer offload, TP vs PP strategy, Roofline tok/s ceiling, CUDA Graph eligibility, and hardware limits.</div>
+        </div>
+        <div class="card" id="liveBenchCard">
+          <h2>⚡ Live Speed &amp; 100x Multiplier Benchmark</h2>
+          <div class="row" style="margin-top:0;gap:10px;">
+            <button class="btn primary" type="button" onclick="runLiveBenchmark()">⚡ Run Live Benchmark</button>
+            <span id="liveBenchBadge" class="badge">Ready</span>
+          </div>
+          <div class="kpi-grid" style="margin-top:12px;">
+            <div class="kpi"><div class="kpi-label">Decode Speed</div><div class="kpi-val" id="benchDecodeVal">-</div></div>
+            <div class="kpi"><div class="kpi-label">Prefill Speed</div><div class="kpi-val" id="benchPrefillVal">-</div></div>
+            <div class="kpi"><div class="kpi-label">Prompt Cache</div><div class="kpi-val" id="benchCacheVal">-</div></div>
+            <div class="kpi"><div class="kpi-label">System Multiplier</div><div class="kpi-val" id="benchHyperVal">-</div></div>
+          </div>
+        </div>
+        <div class="card" id="openAiConnectCard">
+          <h2>🔌 OpenAI-Compatible Drop-In Quick-Connect</h2>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">Point Cursor, LangChain, OpenWebUI, or the official OpenAI Python SDK directly to Veltn-Core:</p>
+          <pre id="openAiSnippet" style="background:rgba(0,0,0,0.45);padding:10px;border-radius:8px;font-size:12px;overflow-x:auto;border:1px solid var(--border);">from openai import OpenAI
+client = OpenAI(base_url="http://127.0.0.1:8080/v1", api_key="veltn-local")
+resp = client.chat.completions.create(model="veltn-core-v1.1.3", messages=[{"role":"user","content":"Hello"}])</pre>
+          <button class="btn" type="button" onclick="copyOpenAiSnippet()">Copy Python SDK Snippet</button>
+        </div>
+        <div class="card" id="cicdCard">
+          <h2>Self-Healing CI/CD & Regression Suite</h2>
+          <div class="row" style="margin-top:0;">
+            <button class="btn primary admin-only" onclick="runCicd()">Run Regression Tests</button>
+            <span id="cicdBadge" class="badge">Ready</span>
+          </div>
+          <pre id="cicdOutput" style="margin-top:10px;">Click Run Regression Tests to verify module integrity.</pre>
+        </div>
+      </section>
+
+
+
+      <section id="tab-permissions" class="tab-pane">
+        <div class="card" style="max-width:1040px;margin:0 auto 16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0;font-size:1.15rem;">🔐 <span data-i18n="perm_heading">Permission Center</span></h2>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:10px 0;border-radius:10px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);">
+          <div>
+            <div style="font-weight:700;font-size:0.86rem;color:#ecfdf5;">🔓 Policy Mode (Open vs Standard)</div>
+            <div style="font-size:0.76rem;color:#cbd5e1;">Open removes artificial CPU/RAM/budget/domain/path limits & sets firewall/shield to warn-only.</div>
+          </div>
+          <select id="veltnPolicyModeSelect" class="btn" style="background:#0f172a;color:#f8fafc;border:1px solid rgba(148,163,184,0.4);padding:6px 10px;" onchange="setVeltnPolicyMode(this.value)">
+            <option value="open">🔓 Open (Unrestricted)</option>
+            <option value="standard">🛡️ Standard (Guarded)</option>
+          </select>
+        </div>
+              <p style="margin:4px 0 0;font-size:0.84rem;color:#94a3b8;" data-i18n="perm_subtitle">Server-enforced capability controls (all ON by default). Only Admin can change permissions.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn primary" onclick="applyPermissionPreset('full_freedom')">🚀 <span data-i18n="btn_full_freedom">Full Freedom</span></button>
+              <button class="btn danger" onclick="applyPermissionPreset('safe_mode')">🛡️ <span data-i18n="btn_safe_mode">Safe Mode</span></button>
+              <button class="btn" onclick="loadPermissionCenter()">↻ <span data-i18n="btn_refresh">Refresh</span></button>
+            </div>
+          </div>
+          <div id="permissionSwitchesGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px;"></div>
+        </div>
+        <div class="card" style="max-width:1040px;margin:0 auto;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:1rem;">📜 <span data-i18n="audit_heading">Permission Audit Log</span></h3>
+            <button class="btn" style="font-size:0.78rem;" onclick="loadPermissionAudit()">↻ <span data-i18n="btn_reload_audit">Reload Audit</span></button>
+          </div>
+          <div id="permissionAuditList" style="max-height:280px;overflow:auto;font-family:monospace;font-size:0.8rem;background:rgba(15,23,42,0.6);padding:10px;border-radius:8px;color:#cbd5e1;">Loading audit log…</div>
+        </div>
+      </section>
+
+      <section id="tab-evolution" class="tab-pane">
+        <div class="card" style="max-width:1040px;margin:0 auto 16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;font-size:1.15rem;">🧬 <span data-i18n="evo_heading">Smart Evolution &amp; Multilingual Benchmarks</span></h2>
+              <p style="margin:4px 0 0;font-size:0.84rem;color:#94a3b8;" data-i18n="evo_subtitle">Automatic staging, regression tests, snapshots &amp; safe rollback.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn primary" onclick="runEvolutionBenchmark()">▶ <span data-i18n="btn_run_bench">Run Benchmark</span></button>
+              <button id="evoSchedBtn" class="btn" onclick="toggleEvolutionScheduler()">⏱ <span data-i18n="btn_auto_evo_off">Auto-Evolution: OFF</span></button>
+              <button class="btn danger" onclick="rollbackLatestSnapshot()">⏪ <span data-i18n="btn_rollback">Rollback Latest Snapshot</span></button>
+              <button class="btn" onclick="loadEvolutionPanel()">↻ <span data-i18n="btn_refresh">Refresh</span></button>
+            </div>
+          </div>
+          <div id="evolutionSummaryStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px;"></div>
+          <h3 style="margin:10px 0 8px;font-size:0.98rem;">📝 <span data-i18n="changelog_heading">What I Changed and Why</span></h3>
+          <div id="evolutionChangelogList" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto;"></div>
+        </div>
+      </section>
+
+      <section id="tab-admin" class="tab-pane">
+        <div class="card master-only">
+          <h2>User & Role Management (Master Admin)</h2>
+          <div class="form-grid">
+            <div class="field"><label>Username</label><input type="text" id="newUsername" placeholder="operator2" /></div>
+            <div class="field"><label>Password (min 8 chars)</label><input type="password" id="newPassword" placeholder="StrongPass#2026" /></div>
+            <div class="field">
+              <label>Role</label>
+              <select id="newUserRole">
+                <option value="user">user (Chat, Voice, Media, Planner)</option>
+                <option value="admin">admin (+ Memory, MCP, CI/CD, Audit)</option>
+                <option value="master_admin">master_admin (Full Control)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row"><button class="btn primary" onclick="createUser()">Create / Update User</button></div>
+          <table style="margin-top:12px;">
+            <thead><tr><th>Username</th><th>Role</th><th>Action</th></tr></thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card master-only">
+          <h2>Operator Permission & Limit Controls</h2>
+          <div class="form-grid">
+            <div class="field"><label>Max Memory (MB)</label><input type="number" id="polMem" value="2048" /></div>
+            <div class="field"><label>Max CPU Seconds / Task</label><input type="number" id="polCpu" value="5" /></div>
+            <div class="field"><label>Daily Cloud Token Cap</label><input type="number" id="polTokens" value="100000" /></div>
+            <div class="field"><label>Daily Spend Cap (USD)</label><input type="number" id="polSpend" step="0.5" value="5.0" /></div>
+            <div class="field"><label>Allowed Domains (comma-separated)</label><input type="text" id="polDomains" /></div>
+          </div>
+          <div class="row">
+            <label><input type="checkbox" id="polNet" checked /> Allow Outbound Network</label>
+            <button class="btn primary" onclick="saveAdminPolicy()">Save Permissions</button>
+          </div>
+          <pre id="policyOutput" style="margin-top:10px;">-</pre>
+        </div>
+        <div class="card admin-only">
+          <h2>Firewall &amp; Security Controls</h2>
+          <div class="row">
+            <label><input type="checkbox" id="fwEnabled" checked /> Firewall Enabled</label>
+            <label><input type="checkbox" id="fwStrict" checked /> Strict Mode</label>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label>Custom Blocked Terms (comma-separated)</label>
+            <input type="text" id="fwCustomTerms" placeholder="secret_token, internal_dump" />
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn primary" onclick="saveFirewallConfig()">Save Firewall</button>
+            <input type="text" id="fwProbeInput" placeholder="Test prompt against firewall..." style="max-width:260px;" />
+            <button class="btn" onclick="probeFirewall()">Test Firewall</button>
+          </div>
+          <pre id="firewallOutput" style="margin-top:10px;">-</pre>
+        </div>
+
+        <div class="card admin-only">
+          <h2>Dependency &amp; Auto-Provisioning Controls</h2>
+          <div class="row">
+            <label><input type="checkbox" id="depAutoResearch" checked /> Auto Research</label>
+            <label><input type="checkbox" id="depAutoProvision" checked /> Auto Provision</label>
+            <label><input type="checkbox" id="depOfflineMode" /> Offline Cache Only</label>
+            <button class="btn primary" onclick="saveDepPolicy()">Save Dependency Policy</button>
+          </div>
+          <pre id="depPolicyOutput" style="margin-top:10px;">-</pre>
+        </div>
+
+        <div class="card admin-only">
+          <h2>P2P Discovery, Relay &amp; Supervisor</h2>
+          <div class="row">
+            <button class="btn" onclick="adminP2P('online')">P2P Online</button>
+            <button class="btn" onclick="adminP2P('offline')">P2P Offline</button>
+            <button class="btn" onclick="adminP2P('reconnect')">Reconnect DHT</button>
+            <button class="btn danger master-only" onclick="adminSupervisor('halt')">Emergency Halt</button>
+            <button class="btn primary master-only" onclick="adminSupervisor('resume')">Resume</button>
+          </div>
+          <pre id="adminControlsOutput" style="margin-top:10px;">-</pre>
+        </div>
+
+        <div class="card admin-only">
+          <h2>Workspace Membership &amp; System Work</h2>
+          <div class="form-grid">
+            <div class="field"><label>Workspace ID</label><input type="text" id="wsGrantId" placeholder="ws:team_alpha" /></div>
+            <div class="field"><label>Username</label><input type="text" id="wsGrantUser" placeholder="bob" /></div>
+          </div>
+          <div class="row">
+            <button class="btn primary" onclick="wsMembership('grant')">Grant Member</button>
+            <button class="btn danger" onclick="wsMembership('revoke')">Revoke Member</button>
+            <button class="btn" onclick="loadSystemWork()">Refresh System Work</button>
+            <button class="btn primary" onclick="runSystemWorkSelfProg()">Run Self-Programming</button>
+          </div>
+          <pre id="systemWorkOutput" style="margin-top:10px;">-</pre>
+        </div>
+        <div class="card"><h2>Independent Supervisor Audit Log</h2><button class="btn" onclick="loadAdmin()">Refresh Audit</button><pre id="auditOutput" style="margin-top:10px;">-</pre></div>
+      </section>
+
+      <section id="tab-hub" class="tab-pane admin-only">
+        <div class="card">
+          <h2>🌐 Veltn Central GitHub Hub (Dual Edition: Hub Publisher &amp; Edge Node)</h2>
+          <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">Connect Veltn to your central GitHub repository (<a id="githubTokenSignupLink" href="https://github.com/settings/tokens" target="_blank" rel="noopener" style="color:#60a5fa;">Create GitHub Personal Access Token ↗</a>) so all your Windows, macOS, and Linux nodes share learned knowledge, weight atlases, and updates automatically.</p>
+          <div class="form-grid">
+            <div class="field"><label>GitHub Repository (owner/repo)</label><input type="text" id="hubRepo" placeholder="username/veltn-hub" /></div>
+            <div class="field"><label>Branch</label><input type="text" id="hubBranch" value="main" /></div>
+            <div class="field"><label>Node Edition</label>
+              <select id="hubEdition">
+                <option value="hub">Hub Edition (Central Brain · Publish &amp; Pull)</option>
+                <option value="edge">Edge Edition (Client Node · Auto-Pull)</option>
+              </select>
+            </div>
+            <div class="field"><label>GitHub Token (required for Push)</label><input type="password" id="hubToken" placeholder="ghp_... (leave blank to keep saved)" /></div>
+          </div>
+          <div class="row">
+            <button class="btn primary" onclick="saveVeltnHubConfig()">💾 Save Hub Config</button>
+            <button class="btn" onclick="pullVeltnHub()">⬇️ Pull Updates from Hub</button>
+            <button class="btn primary" onclick="pushVeltnHub()">⬆️ Push Manifest &amp; Knowledge to Hub</button>
+          </div>
+          <pre id="veltnHubOut" style="margin-top:10px;">Configure your GitHub repository above to sync Veltn Hub &amp; Edge nodes.</pre>
+        </div>
+      </section>
+
+      <section id="tab-skills" class="tab-pane">
+        <div class="chat-stage" style="max-width:980px;">
+          <div style="text-align:center;padding:14px 8px 18px;">
+            <h1 style="font-size:1.7rem;font-weight:600;margin:0 0 6px;color:#fff;">🧩 Veltn Skills Hub</h1>
+            <p style="margin:0;color:var(--muted);font-size:0.86rem;">Manage your own custom workflows separately from Veltn’s built-in &amp; self-learned AI skills. Enabled skills activate automatically in Chat &amp; Work.</p>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <h2 style="margin:0;">👤 User Skills (Your Custom Playbooks)</h2>
+              <button class="btn" onclick="loadVeltnSkills()">🔄 Refresh</button>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>Skill Name</label><input type="text" id="newSkillName" dir="auto" placeholder="e.g. SEO Title Optimizer or Code Reviewer" /></div>
+              <div class="field"><label>Trigger Keywords (comma-separated)</label><input type="text" id="newSkillTriggers" dir="auto" placeholder="seo, title, code, review" /></div>
+              <div class="field"><label>Short Description</label><input type="text" id="newSkillDesc" dir="auto" placeholder="What does this skill do?" /></div>
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <label>Skill Instructions (automatically applied when triggered)</label>
+              <textarea id="newSkillInstr" dir="auto" rows="3" placeholder="Step-by-step rules, formatting, tone, or domain workflow..."></textarea>
+            </div>
+            <div class="row">
+              <button class="btn primary" onclick="saveUserSkill()">＋ Save User Skill</button>
+              <span id="skillSaveStatus" style="font-size:0.8rem;color:#34d399;"></span>
+            </div>
+            <div id="userSkillsList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:14px;"></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <h2 style="margin:0;">🧠 Veltn AI Skills (Core &amp; Self-Learned)</h2>
+              <span class="badge" id="aiSkillsCountBadge">AI Skills</span>
+            </div>
+            <div id="aiSkillsList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;"></div>
+          </div>
+
+          <div class="card" style="border-color:rgba(16,185,129,0.35);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <h2 style="margin:0;">🏪 1-Click Skill Marketplace &amp; Auto-Updater</h2>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span id="veltnAccelBadge" class="badge" style="font-size:0.72rem;border-color:#60a5fa;color:#93c5fd;">Detecting GPU/NPU…</span>
+                <button class="btn" style="padding:4px 10px;font-size:0.74rem;" onclick="checkVeltnBinaryUpdate()">🔄 Check Update</button>
+                <button class="btn" style="padding:4px 10px;font-size:0.74rem;" onclick="runVeltnDiagnostics()">🩺 12-System Audit</button>
+              </div>
+            </div>
+            <div id="veltnUpdateMsg" style="font-size:0.78rem;color:#34d399;margin-bottom:8px;"></div>
+            <div id="skillMarketplaceList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;"></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <h2 style="margin:0;">💻 Polyglot Coding Engine (24+ Languages &amp; All Sub-Agents)</h2>
+              <span class="badge" id="polyglotBadge">24 Languages</span>
+            </div>
+            <p style="font-size:0.82rem;color:var(--muted);margin-top:0;">Veltn and every sub-agent (Coordinator, Coding, Full-Stack Web/Mobile, Systems/DevOps, Test, Review, Math/Data, Docs) can write and verify code across 24+ programming languages.</p>
+            <div id="polyglotToolchains" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-browser" class="tab-pane">
+        <div class="chat-stage" style="max-width:1040px;">
+          <div class="card" style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <h2 style="margin:0;">🌐 Veltn User-Controlled Browser</h2>
+              <span style="font-size:0.76rem;color:var(--muted);">Sign in manually with your own authorized account; never bypasses logins or CAPTCHAs.</span>
+            </div>
+            <div class="row" style="margin-top:0;">
+              <input type="text" id="veltnBrowserUrl" onkeydown="if(event.key==='Enter'){event.preventDefault();veltnBrowserNavigate();}" placeholder="https://example.com" style="flex:1;" />
+              <button class="btn primary" onclick="veltnBrowserNavigate()">Open Preview</button>
+              <button class="btn" onclick="veltnBrowserOpenExternal()" title="Opens in your real Chrome/Edge/Safari for manual sign-in">↗ Open in My Browser (Login)</button>
+              <button class="btn" onclick="veltnBrowserReadPublic()">📄 Read Public Page</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:start;">
+            <div class="card" style="padding:10px;">
+              <iframe id="veltnBrowserFrame" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" style="width:100%;height:460px;border:1px solid var(--border);border-radius:10px;background:#0c0c10;" title="Veltn User Browser"></iframe>
+              <div style="font-size:0.74rem;color:var(--muted);margin-top:6px;">Some sites block embedded frames (X-Frame-Options). Use <strong>↗ Open in My Browser</strong> to sign in manually, then copy &amp; paste the page content on the right to analyze with Veltn AI.</div>
+            </div>
+
+            <div class="card">
+              <h2 style="margin-bottom:8px;">🧠 Analyze Open Page with Veltn</h2>
+              <textarea id="veltnBrowserPageText" dir="auto" rows="10" placeholder="Extracted public page text appears here — or paste content from your own logged-in browser tab..."></textarea>
+              <div class="row">
+                <input type="text" id="veltnBrowserQuestion" dir="auto" placeholder="What should Veltn summarize or extract?" style="flex:1;" />
+                <button class="btn primary" onclick="veltnBrowserSendToChat()">Send to Chat →</button>
+              </div>
+              <div id="veltnBrowserStatus" style="font-size:0.78rem;color:#60a5fa;margin-top:8px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-knowledge" class="tab-pane">
+        <div class="card admin-only">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h2 style="margin:0;">🗄️ Vector Database Engine (SQLite Float32 + FTS5 + C-SIMD · Qdrant HNSW)</h2>
+            <span id="vdbEngineBadge" class="badge">SQLite Binary Float32 · FTS5</span>
+          </div>
+          <p style="font-size:0.82rem;color:var(--muted);margin-top:0;">Persistent disk-backed Vector DB using raw Float32 BLOBs + SQLite FTS5 + 322x C-SIMD by default, or connect to a Qdrant server for HNSW scale and optional Neural Embeddings (e.g. <code>bge-m3</code> / <code>nomic-embed-text</code>).</p>
+          <div class="row" style="gap:10px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:200px;">
+              <label style="font-size:0.75rem;color:var(--muted);">Vector DB Backend</label>
+              <select id="vdbBackendSelect" onchange="toggleVdbFields()">
+                <option value="sqlite">Built-in SQLite Vector DB (Binary Float32 + FTS5 + C-SIMD)</option>
+                <option value="qdrant">Qdrant Vector DB (REST HNSW + SQLite Mirror)</option>
+              </select>
+            </div>
+            <div style="flex:1;min-width:200px;">
+              <label style="font-size:0.75rem;color:var(--muted);">Embedding Provider</label>
+              <select id="vdbEmbModeSelect" onchange="toggleVdbFields()">
+                <option value="local">Local Fast Zero-Dep Float32 (Built-in)</option>
+                <option value="openai_compat">Neural Embedding API (/v1/embeddings · Ollama / OpenAI)</option>
+              </select>
+            </div>
+          </div>
+          <div id="vdbQdrantRow" class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px;display:none;">
+            <input type="text" id="vdbQdrantUrl" placeholder="Qdrant URL (e.g. http://127.0.0.1:6333)" style="flex:2;min-width:200px;" />
+            <input type="text" id="vdbQdrantCollection" placeholder="Collection (veltn_knowledge)" style="flex:1;min-width:140px;" />
+            <input type="text" id="vdbQdrantKey" type="password" placeholder="Qdrant API Key (optional)" style="flex:1;min-width:140px;" />
+          </div>
+          <div id="vdbEmbRow" class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px;display:none;">
+            <input type="text" id="vdbEmbUrl" placeholder="Embedding URL (e.g. http://127.0.0.1:11434/v1/embeddings)" style="flex:2;min-width:220px;" />
+            <input type="text" id="vdbEmbModel" placeholder="Model (e.g. bge-m3 or nomic-embed-text)" style="flex:1;min-width:150px;" />
+            <input type="text" id="vdbEmbKey" type="password" placeholder="API Key (optional)" style="flex:1;min-width:140px;" />
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn primary" onclick="saveVectorDbConfig()">💾 Save Vector DB Config</button>
+            <button class="btn" onclick="testVectorDbConnection()">🔌 Test Connection</button>
+            <span id="vdbConfigStatus" style="font-size:0.8rem;color:#34d399;"></span>
+          </div>
+          <div id="vdbSignupLinks" style="font-size:0.78rem;color:var(--muted);margin-top:8px;">
+            🔑 External Vector DB / Embedding sign-up links:
+            <a href="https://cloud.qdrant.io/" target="_blank" rel="noopener" style="color:#60a5fa;margin:0 6px;">Qdrant Cloud (Free Tier) ↗</a> ·
+            <a href="https://ollama.com/download" target="_blank" rel="noopener" style="color:#60a5fa;margin:0 6px;">Ollama Local Embeddings ↗</a> ·
+            <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener" style="color:#60a5fa;margin:0 6px;">OpenAI Embeddings ↗</a>
+          </div>
+          <div style="display:none;">
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h2 style="margin:0;">📚 Local Knowledge Base (Private Document RAG)</h2>
+            <span id="kbStatsBadge" class="badge">0 Docs</span>
+          </div>
+          <p style="font-size:0.83rem;color:var(--muted);margin-top:0;">Upload your own PDF, Word (.docx), Markdown, TXT, CSV, or code files. Veltn stores their vectors in the persistent Vector DB and injects top matches automatically into Chat &amp; Work.</p>
+          <div class="row">
+            <input type="file" id="kbFileInput" accept=".txt,.md,.csv,.json,.docx,.xlsx,.pptx,.pdf,.html,.htm,.py,.js,.ts,.c,.cpp,.h,.rs,.go,.sql" style="max-width:320px;" />
+            <button class="btn primary" onclick="uploadKnowledgeDoc()">⬆️ Upload &amp; Index Document</button>
+            <button class="btn" onclick="loadKnowledgeDocs()">🔄 Refresh</button>
+          </div>
+          <div id="kbStatusMsg" style="font-size:0.8rem;color:#34d399;margin-top:8px;"></div>
+          <div class="row" style="margin-top:10px;">
+            <input type="text" id="kbSearchInput" dir="auto" placeholder="Test Vector DB search (any language)..." style="flex:1;" onkeydown="if(event.key==='Enter') testVectorSearch()" />
+            <button class="btn" onclick="testVectorSearch()">🔎 Test Vector Search</button>
+          </div>
+          <div id="kbSearchResults" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;"></div>
+          <div id="kbDocsList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px;"></div>
+        </div>
+
+        <div class="card admin-only">
+          <h2>🧪 Fine-Tuning Dataset Builder (Export ChatML JSONL for LoRA / Unsloth / Colab)</h2>
+          <p style="font-size:0.83rem;color:var(--muted);margin-top:0;">Automatically compile your Skills, Vector DB Knowledge Base documents, and verified memories into a ready-to-train <code>veltn_dataset.jsonl</code> file.</p>
+          <div class="row">
+            <button class="btn primary" onclick="exportVeltnDataset()">⬇️ Build &amp; Download veltn_dataset.jsonl</button>
+            <span id="datasetExportStatus" style="font-size:0.8rem;color:#60a5fa;"></span>
+          </div>
+        </div>
+
+        <div class="card admin-only" id="veltnModelForgeCard" style="border-color:rgba(139,92,246,0.45);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h2 style="margin:0;">🔨 Veltn Model Forge (Self-Build Micro-Model · KL Distill · Prune · Q8 / 1.58-bit)</h2>
+            <span id="forgeStatusBadge" class="badge">Eval-Gated · Zero Regression</span>
+          </div>
+          <p style="font-size:0.82rem;color:var(--muted);margin-top:0;">Train and quantize a compact domain/draft micro-model from your Knowledge Base or custom text using native C/ASM KL-Distillation &amp; Pruning. Protected by a strict Quality Eval Gate — never slows down or overrides your primary LLM.</p>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <input type="text" id="forgeModelName" value="veltn-domain-draft" placeholder="Model name" style="flex:1;min-width:160px;" />
+            <select id="forgeQuantSelect" style="width:auto;min-width:170px;">
+              <option value="q8_0" selected>Q8_0 (High Fidelity)</option>
+              <option value="bitnet158">BitNet 1.58-bit (16x Smaller)</option>
+            </select>
+            <button class="btn primary" onclick="runVeltnModelForge()">🔨 Forge Micro-Model</button>
+          </div>
+          <textarea id="forgeCorpusInput" dir="auto" rows="3" placeholder="Optional custom training corpus (also includes your indexed Knowledge Base docs automatically)..."></textarea>
+          <pre id="forgeOutput" style="font-size:0.78rem;white-space:pre-wrap;max-height:160px;overflow:auto;margin-top:8px;">Ready to forge an Eval-Gated quantized micro-model.</pre>
+        </div>
+
+        <div class="card admin-only" style="border-color:rgba(16,185,129,0.4);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h2 style="margin:0;">🛡️ Safe Hardware-Guarded Auto-Trainer (QLoRA · Thermal/SSD Guard · Eval Gate)</h2>
+            <span id="trainerSafetyBadge" class="badge">Checking Hardware…</span>
+          </div>
+          <p style="font-size:0.82rem;color:var(--muted);margin-top:0;">Protects your SSD, CPU &amp; GPU: pauses automatically if GPU &gt; 75°C, CPU &gt; 65%, low RAM, or on battery; writes zero intermediate checkpoints (Zero-Wear SSD); and verifies quality with an Auto-Eval Gate before promoting any adapter.</p>
+          <div id="trainerTelemetryBar" style="font-size:0.78rem;color:#93c5fd;margin-bottom:10px;"></div>
+          <div class="row">
+            <button class="btn primary" onclick="runSafeTrainerCycle()">🚀 Run Safe Training Cycle</button>
+            <button class="btn" onclick="rollbackTrainerAdapter()">↩️ Rollback Adapter</button>
+            <button class="btn" onclick="loadTrainerStatus()">🔄 Refresh Telemetry</button>
+            <span id="trainerRunStatus" style="font-size:0.8rem;color:#34d399;"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/veltn_studio_core.js"></script>
+  <script src="/static/veltn_studio_panels.js"></script>
+
+  <div id="veltnVoiceOverlay" aria-hidden="true">
+    <div style="width:100%;max-width:680px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-weight:700;font-size:1rem;letter-spacing:0.01em;">🎙️ <span data-i18n="voice_title">Veltn Live Voice</span></span>
+        <span id="voiceStateBadge" class="badge" style="background:rgba(59,130,246,0.2);color:#93c5fd;border-color:rgba(59,130,246,0.4);">Ready</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="voiceNearFieldBadge" class="badge" style="background:rgba(139,92,246,0.2);color:#c4b5fd;border-color:rgba(139,92,246,0.4);">🔇 Near-Field NC: ON</span>
+        <span id="voiceLatencyBadge" class="badge" style="background:rgba(16,185,129,0.18);color:#6ee7b7;border-color:rgba(16,185,129,0.4);">Latency: -- ms</span>
+        <select id="veltnVoiceStyleSelect" title="Voice Style" onchange="setVoicePersona(this.value)" style="background:#0f172a;color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:8px;padding:3px 8px;font-size:0.75rem;">
+          <option value="veltn_warm">🎙️ Nova (Warm Female)</option>
+          <option value="veltn_deep">🎙️ Cove (Calm Male)</option>
+          <option value="veltn_bright">🎙️ Juniper (Energetic)</option>
+          <option value="veltn_studio">🎙️ Ember (Studio Male)</option>
+          <option value="veltn_natural">🎙️ Breeze (Natural)</option>
+          <option value="veltn_multilingual">🎙️ Polyglot (Mixed)</option>
+        </select>
+            <select id="veltnVoicePatienceSelect" class="btn" style="padding:5px 8px;font-size:0.74rem;text-align:left;background:#1e293b;color:#f8fafc;border:1px solid rgba(148,163,184,0.35);" onchange="setVoiceSilencePatienceMs(this.value)" title="Listening Pause Patience">
+              <option value="2400">⏱️ Pause: 2.4s (Natural)</option>
+              <option value="3800">⏱️ Pause: 3.8s (Long Thought)</option>
+              <option value="5000">⏱️ Pause: 5.0s (Extended)</option>
+              <option value="1400">⏱️ Pause: 1.4s (Fast)</option>
+            </select>
+            <div id="veltnVoiceBenchBadge" style="font-size:0.7rem;color:#94a3b8;padding:3px 6px;">📊 /ws/voice E2E: CPU ~145ms · GPU ~55ms (docs/VOICE_BENCHMARK.md)</div>
+        <select id="voiceInputLangSelect" onchange="setVoiceInputLanguage(this.value)" style="background:#0f172a;color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:8px;padding:3px 8px;font-size:0.75rem;">
+          <option value="auto_whisper">🌐 Auto Multilingual (Whisper)</option>
+          <option value="en-US">English (en-US)</option>
+          <option value="fa-IR">فارسی (fa-IR)</option>
+          <option value="auto_whisper">🌐 Auto Multilingual (Whisper)</option>
+          <option value="ar-SA">Arabic (ar-SA)</option>
+          <option value="de-DE">Deutsch (de-DE)</option>
+          <option value="fr-FR">Français (fr-FR)</option>
+          <option value="tr-TR">Türkçe (tr-TR)</option>
+        </select>
+        <details style="position:relative;">
+          <summary class="btn" style="padding:3px 10px;font-size:0.75rem;list-style:none;cursor:pointer;">⚙️ Voice Options</summary>
+          <div style="position:absolute;right:0;top:30px;background:#0f172a;border:1px solid rgba(148,163,184,0.3);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:175px;z-index:20;box-shadow:0 10px 28px rgba(0,0,0,0.6);">
+            <button id="voiceModeToggleBtn" class="btn" style="padding:5px 10px;font-size:0.76rem;text-align:left;" onclick="toggleVoiceInputMode()">Hands-Free</button>
+            <button class="btn" style="padding:5px 10px;font-size:0.76rem;text-align:left;" onclick="triggerVoiceBargeIn()">✋ Interrupt (Barge-In)</button>
+            <button id="voiceWsDuplexBtn" class="btn primary" style="padding:5px 10px;font-size:0.76rem;text-align:left;" onclick="toggleRealtimeVoiceWebSocket()">⚡ Live Duplex WS</button>
+            <button id="voiceInstallLibsBtn" class="btn" style="padding:5px 10px;font-size:0.76rem;text-align:left;" onclick="installVoiceLibraries()">📦 <span data-i18n="voice_install_libs">Install Voice Engine</span></button>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:22px;max-width:640px;text-align:center;">
+      <div class="voice-orb-wrap">
+        <div id="veltnVoiceOrb" class="voice-orb" style="cursor:pointer;" title="Tap to interrupt / speak" onclick="triggerVoiceBargeIn()"></div>
+      </div>
+      <div id="voiceCaptionStatus" style="font-size:1.05rem;font-weight:600;color:#e2e8f0;">Listening…</div>
+      <div id="voiceLiveCaption" dir="auto" style="min-height:52px;font-size:0.96rem;line-height:1.6;color:#cbd5e1;max-height:160px;overflow:auto;padding:0 12px;"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <div style="display:flex;align-items:center;gap:18px;">
+        <button id="voicePauseBtn" class="voice-ctrl-btn" title="Mute / Unmute Microphone" onclick="toggleVoiceMute()">🎤</button>
+        <button class="voice-ctrl-btn end" title="End Live Voice" onclick="stopLiveVoice()">✕</button>
+      </div>
+      <div id="voiceMuteLabel" style="font-size:0.78rem;color:#94a3b8;">Mic On · Tap 🎤 to Mute</div>
+    </div>
+  </div>
+
+  <div id="veltnConfirmToast" dir="auto" style="display:none;position:fixed;bottom:20px;right:20px;max-width:420px;background:#0f172a;border:1px solid #f59e0b;border-radius:12px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,0.55);z-index:10000;color:#f8fafc;">
+    <div style="font-weight:700;font-size:0.95rem;color:#fbbf24;margin-bottom:4px;" id="confirmToastTitle" data-i18n="confirm_title">⚠️ Confirmation Needed</div>
+    <div style="font-size:0.83rem;color:#cbd5e1;margin-bottom:10px;" id="confirmToastDetail"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn primary" style="padding:5px 10px;font-size:0.78rem;" onclick="resolveActiveConfirmation('approve')">✓ <span data-i18n="btn_approve">Approve</span></button>
+      <button class="btn danger" style="padding:5px 10px;font-size:0.78rem;" onclick="resolveActiveConfirmation('reject')">✕ <span data-i18n="btn_reject">Reject</span></button>
+      <button class="btn" style="padding:5px 10px;font-size:0.78rem;" onclick="resolveActiveConfirmation('always_allow')">★ <span data-i18n="btn_always_allow">Always Allow</span></button>
+    </div>
+  </div>
+
+  <script src="/static/veltn_runtime_init.js"></script>
+<script src="/static/veltn_ecosystem.js"></script>
+
+  <script defer src="/static/veltn_sentinel.js"></script>
+  <div id="veltnToastBox" style="position:fixed;bottom:20px;right:20px;z-index:9999;padding:10px 16px;border-radius:10px;font-size:0.84rem;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,0.35);transition:opacity 0.25s ease;pointer-events:none;opacity:0;"></div>
+</body>
+</html>

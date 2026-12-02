@@ -1,0 +1,40 @@
+name: GPU Kernels (CUDA nvcc + Vulkan SPIR-V) Compile Check
+
+on:
+  push:
+    paths:
+      - 'native/backends/**'
+      - '.github/workflows/gpu-compile.yml'
+  pull_request:
+    paths:
+      - 'native/backends/**'
+
+jobs:
+  vulkan-spirv-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install glslang-tools (Vulkan SPIR-V compiler)
+        run: sudo apt-get update && sudo apt-get install -y glslang-tools
+      - name: Compile Vulkan Compute Shaders to SPIR-V (Vulkan 1.2)
+        run: |
+          glslangValidator -V --target-env vulkan1.2 native/backends/vk_vulkan.comp -o /tmp/vk_vulkan.spv
+          glslangValidator -V --target-env vulkan1.2 native/backends/vk_vulkan_flash_attn.comp -o /tmp/vk_vulkan_fa.spv
+          glslangValidator -V --target-env vulkan1.2 native/backends/vk_vulkan_gemm_m_batch.comp -o /tmp/vk_vulkan_mbatch.spv
+          ls -lh /tmp/vk_vulkan*.spv
+
+  cuda-nvcc-compile:
+    runs-on: ubuntu-latest
+    container:
+      image: nvidia/cuda:12.4.1-devel-ubuntu22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile CUDA Kernels (SM80/SM89/SM90) with nvcc
+        run: |
+          nvcc -O3 -std=c++17 --shared -Xcompiler -fPIC \
+            -gencode arch=compute_80,code=sm_80 \
+            -gencode arch=compute_89,code=sm_89 \
+            -gencode arch=compute_90,code=sm_90 \
+            native/backends/vk_cuda.cu -o /tmp/libveltn_vk_cuda.so
+          ls -lh /tmp/libveltn_vk_cuda.so
+          nm -D /tmp/libveltn_vk_cuda.so | grep vk_cuda_ | head -n 30

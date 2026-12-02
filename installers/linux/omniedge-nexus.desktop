@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=OmniEdge-Nexus
+Comment=Local-first Bilingual AI Work Platform
+Exec=omniedge --desktop
+Terminal=false
+Categories=Development;Utility;
